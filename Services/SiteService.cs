@@ -1,5 +1,7 @@
 namespace ManikantPortFolio.Services;
 
+public sealed class ProfileUnavailableException : Exception { }
+
 public class SiteService(
     IProfileService profile,
     IProjectService project,
@@ -40,14 +42,15 @@ public class SiteService(
         f["ai"] =
             f.Yes("ai")
             && Has("Gemini:ApiKey", "Gemini:Model")
-            && config.GetValue<int>("Gemini:DailyLimit") > 0;
-        f["email"] =
-            f.Yes("email")
-            && Has("Mail:Host", "Mail:User", "Mail:Password", "Mail:To", "Mail:From");
+            && int.TryParse(config["Gemini:DailyLimit"], out var limit) && limit > 0;
+        f["email"] = f.Yes("email") && EmailConfigured(config);
         f["retention"] = Math.Max(1, config.GetValue("Privacy:RetentionDays", 90));
 
+        var profiles = await profile.ListAsync();
+        if (profiles.Length != 1)
+            throw new ProfileUnavailableException();
         return new(
-            (await profile.ListAsync()).Single(),
+            profiles[0],
             await project.ListAsync(),
             await experience.ListAsync(),
             await skills.ListAsync(),
@@ -66,6 +69,12 @@ public class SiteService(
             )
         );
     }
+
+    internal static bool EmailConfigured(IConfiguration config) =>
+        config.GetValue<bool>("Features:Email")
+        && new[] { "Host", "User", "Password", "From", "To" }
+            .All(key => !string.IsNullOrWhiteSpace(config["Mail:" + key]))
+        && (config["Mail:Port"] == null || int.TryParse(config["Mail:Port"], out var port) && port is > 0 and <= 65535);
 
     bool Has(params string[] keys) => keys.All(k => !string.IsNullOrWhiteSpace(config[k]));
 }

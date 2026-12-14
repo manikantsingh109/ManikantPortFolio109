@@ -26,7 +26,21 @@ namespace ManikantPortFolio.Controllers
         public IActionResult Live() => Ok();
 
         [HttpGet("/ready")]
-        public async Task<IActionResult> Ready() => await _site.Ready() ? Ok() : StatusCode(503);
+        public async Task<IActionResult> Ready()
+        {
+            try
+            {
+                if (await _site.Ready())
+                    return Ok();
+                _logger.LogError("Readiness requires exactly one published profile");
+            }
+            catch (Exception ex) when (ex.GetBaseException() is System.Data.Common.DbException
+                || ex.InnerException is System.Data.Common.DbException || ex is System.Data.Common.DbException)
+            {
+                _logger.LogError(ex, "Database readiness query failed");
+            }
+            return StatusCode(503);
+        }
 
         [Route("/{**path}", Order = 9999)]
         public IActionResult Missing(string? path)

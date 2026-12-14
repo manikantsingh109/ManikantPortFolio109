@@ -6,7 +6,8 @@ public class InteractionService(
     ISiteService site,
     IAdminRepository repo,
     IGeminiService provider,
-    IConfiguration config
+    IConfiguration config,
+    ILogger<InteractionService> logger
 ) : IInteractionService
 {
     public const string Unknown =
@@ -108,8 +109,9 @@ public class InteractionService(
                 }
             );
         }
-        catch
+        catch (Exception ex) when (!ctx.RequestAborted.IsCancellationRequested)
         {
+            logger.LogError(ex, "Gemini request failed");
             return Results.Json(
                 new
                 {

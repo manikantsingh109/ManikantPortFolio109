@@ -5,6 +5,7 @@ namespace ManikantPortFolio.Services;
 public class AdminService(
     IAdminRepository repo,
     IContactRepository contacts,
+    ILogger<AdminService> logger,
     IHttpContextAccessor accessor
 ) : IAdminService
 {
@@ -82,8 +83,9 @@ public class AdminService(
         {
             return Results.StatusCode(412);
         }
-        catch (DbUpdateException)
+        catch (DbUpdateException ex)
         {
+            logger.LogError(ex, "Content update failed");
             return Results.Conflict();
         }
     }

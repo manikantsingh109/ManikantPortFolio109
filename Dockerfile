@@ -24,6 +24,8 @@ EXPOSE 8080
 
 COPY --from=build /out/ ./
 
+RUN mkdir -p /var/data && chown app:app /var/data && chmod 700 /var/data
+
 USER app
 
 ENTRYPOINT ["dotnet", "ManikantPortFolio.dll"]

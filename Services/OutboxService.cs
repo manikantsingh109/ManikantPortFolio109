@@ -1,13 +1,14 @@
 namespace ManikantPortFolio.Services;
 
-public class OutboxService(IOutboxRepository repo, ISiteService site, IEmailService sender)
+public class OutboxService(IOutboxRepository repo, ISiteService site, IEmailService sender,
+    IConfiguration config, ILogger<OutboxService> logger)
     : IOutboxService
 {
     public async Task Tick(CancellationToken token)
     {
         var now = DateTimeOffset.UtcNow;
         await repo.Purge(now, token);
-        if (!(await site.Home()).Features.Email)
+        if (!SiteService.EmailConfigured(config) || !(await site.Home()).Features.Email)
             return;
         var jobs = await repo.Due(now, token);
         foreach (var job in jobs)
@@ -24,8 +25,9 @@ public class OutboxService(IOutboxRepository repo, ISiteService site, IEmailServ
                 job.State = "Sent";
                 job.LastErrorCode = null;
             }
-            catch
+            catch (Exception ex) when (!token.IsCancellationRequested)
             {
+                logger.LogError(ex, "Notification delivery failed");
                 job.State = job.Attempts >= 4 ? "Failed" : "Pending";
                 job.LastErrorCode = "DeliveryError";
                 job.NextAttemptUtc = now.AddMinutes(job.Attempts * 2);

@@ -8,6 +8,5 @@ public class PublicRepository(ApplicationDbContext db) : IPublicRepository
         cache ??= db.Items.AsNoTracking().Where(c => c.Published != null).ToListAsync();
 
     public async Task<bool> Ready() =>
-        await db.Database.CanConnectAsync()
-        && await db.Items.AnyAsync(c => c.Kind == "profile" && c.Published != null);
+        await db.Items.CountAsync(c => c.Kind == "profile" && c.Published != null) == 1;
 }

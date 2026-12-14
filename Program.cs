@@ -2,6 +2,7 @@ using ManikantPortFolio.Extensions;
 using ManikantPortFolio.Middleware;
 
 var builder = WebApplication.CreateBuilder(args);
+builder.ConfigureDeployment();
 builder.ConfigurePortfolio();
 var app = builder.Build();
 #if PORTFOLIO_TEST
@@ -28,11 +29,7 @@ if (args.Contains("seed"))
 }
 if (!app.Environment.IsDevelopment())
 {
-    if (
-        string.IsNullOrEmpty(app.Configuration["Storage:Root"])
-        || string.IsNullOrEmpty(app.Configuration["Site:BaseUrl"])
-    )
-        throw new InvalidOperationException("Configure Site:BaseUrl and private Storage:Root");
+    app.UseForwardedHeaders();
     app.UseHsts();
 }
 else
@@ -43,7 +40,12 @@ app.UseExceptionHandler(error =>
         var ex = ctx
             .Features.Get<Microsoft.AspNetCore.Diagnostics.IExceptionHandlerFeature>()
             ?.Error;
-        app.Logger.LogError("Unhandled {Type} at {Trace}", ex?.GetType().Name, ctx.TraceIdentifier);
+        app.Logger.LogError(ex, "Unhandled request exception at {Trace}", ctx.TraceIdentifier);
+        if (ex is ProfileUnavailableException)
+        {
+            await Results.Problem(statusCode: 503, title: "Portfolio unavailable").ExecuteAsync(ctx);
+            return;
+        }
         if (ctx.Request.Path.StartsWithSegments("/api"))
             await Results
                 .Problem(statusCode: 500, title: "Request could not be completed")

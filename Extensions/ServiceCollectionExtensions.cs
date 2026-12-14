@@ -14,10 +14,12 @@ public static class ServiceCollectionExtensions
         b.Services.Configure<Microsoft.AspNetCore.Routing.RouteHandlerOptions>(options =>
             options.ThrowOnBadRequest = false
         );
-        b.Logging.AddFilter(
-            "Microsoft.AspNetCore.Diagnostics.ExceptionHandlerMiddleware",
-            LogLevel.None
-        );
+        if (!b.Environment.IsDevelopment())
+        {
+            b.Logging.ClearProviders();
+            b.Logging.AddConsole(o => o.FormatterName = "portfolio")
+                .AddConsoleFormatter<ProductionFormatter, Microsoft.Extensions.Logging.Console.ConsoleFormatterOptions>();
+        }
         b.Services.AddProblemDetails(o =>
             o.CustomizeProblemDetails = c =>
                 c.ProblemDetails.Extensions["traceId"] = c.HttpContext.TraceIdentifier

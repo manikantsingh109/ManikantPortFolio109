@@ -9,12 +9,12 @@ public class MailWorker(IServiceScopeFactory factory, ILogger<MailWorker> logger
         {
             try
             {
-                using var scope = factory.CreateScope();
+                await using var scope = factory.CreateAsyncScope();
                 await scope.ServiceProvider.GetRequiredService<IOutboxService>().Tick(token);
             }
             catch (Exception e) when (!token.IsCancellationRequested)
             {
-                logger.LogWarning("Inbox maintenance failed with {Type}", e.GetType().Name);
+                logger.LogError(e, "Inbox maintenance failed");
             }
             await Task.Delay(TimeSpan.FromMinutes(1), token);
         }
