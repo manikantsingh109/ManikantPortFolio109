@@ -1,0 +1,10 @@
+@model ProfileModel
+<section id="contact" class="duo"><div><div class="eyebrow">06 / Contact</div><h2>Get in touch</h2><div class="row"><a href="@Model.Links.Linkedin">LinkedIn ↗</a>
+@if(Model.Links.Github!=null){<a href="@Model.Links.Github">GitHub ↗</a>}
+@if(Model.ResumeUrl!=null){<a href="@Model.ResumeUrl">Download CV</a>}<a href="/privacy">Privacy</a></div></div>
+<form id="enquiry" method="post" action="/api/v1/contact"><fieldset>
+<label>Name<input name="name" autocomplete="name" minlength="2" maxlength="80" required/></label>
+<label>Email<input name="email" type="email" autocomplete="email" maxlength="254" required/></label>
+<label>Subject<input name="subject" minlength="3" maxlength="120" required/></label>
+<label>Message (10–2000 characters)<textarea name="body" minlength="10" maxlength="2000" required></textarea></label>
+<button class="primary">Send message ↗</button></fieldset><p role="status"></p></form></section>

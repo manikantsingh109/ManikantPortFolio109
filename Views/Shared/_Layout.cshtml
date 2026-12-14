@@ -1,0 +1,33 @@
+@inject IConfiguration Config
+@{
+ bool admin=ViewData["Admin"] is true;
+ string name=ViewData["Name"]?.ToString()??"Manikant Singh";
+ string title=$"{ViewData["Title"]} | {name}";
+ string origin=Config["Site:BaseUrl"]?.TrimEnd('/')??"";
+ string canonical=origin+Context.Request.Path;
+ string description=ViewData["Description"]?.ToString()??"Explore .NET development, SQL Server reporting and selected case studies.";
+}
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="utf-8"/><meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>@title</title>
+@if(admin||Context.Response.StatusCode>=400){<meta name="robots" content="noindex"/>}
+else{
+<meta name="description" content="@description"/><link rel="canonical" href="@canonical"/>
+<meta property="og:title" content="@title"/><meta property="og:description" content="@description"/>
+<meta property="og:url" content="@canonical"/><meta property="og:image" content="@(origin)/images/0.svg"/>
+@if(ViewData["Person"] is string person){<script type="application/ld+json">@Html.Raw(person)</script>}
+}
+<script src="~/js/theme.js" asp-append-version="true"></script>
+@if(admin){<link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css"/>}
+else{<link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap-reboot.min.css"/>}
+<link rel="stylesheet" href="~/css/portfolio.css" asp-append-version="true"/>
+</head>
+<body data-analytics="@(ViewData["Analytics"] is true?"yes":"no")" data-motion="@(ViewData["Motion"] is true?"yes":"no")">
+<a class="skip" href="#main">Skip to content</a>
+<partial name="_Header"/>
+<main role="main" class="wrap" id="main">@RenderBody()</main>
+<partial name="_Footer"/>
+<partial name="_Scripts"/>
+@await RenderSectionAsync("Scripts",required:false)
+</body></html>

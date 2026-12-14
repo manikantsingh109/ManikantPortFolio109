@@ -1,0 +1,9 @@
+@model DetailModel
+@{var x=Model.Project;ViewData["Title"]=x.Title;ViewData["Description"]=x.Problem;}
+<section class="detail"><a href="/#work">← Back to work</a>
+<h1>@x.Title</h1><small>@x.Category</small><p>@x.Problem</p>
+<h3>My contribution</h3><p>@x.Contribution</p><div class="row">@foreach(var t in x.Tags){<code>@t</code>}</div>
+<h3>Workflow</h3><p class="workflow">@x.Workflow</p>
+@if(x.Slug=="gemini-ocr"){<div class="console pad">Illustrative demo • synthetic data<br/>Fictional memo → OCR → “Design review at noon”</div>}
+<h3>Outcome</h3><p>@x.Outcome</p>
+@if(Model.Next!=null){<a href="/projects/@Model.Next.Slug">Next project → @Model.Next.Title</a>}</section>

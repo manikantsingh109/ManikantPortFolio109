@@ -1,0 +1,27 @@
+namespace ManikantPortFolio.Repositories;
+
+public class ContactRepository(ApplicationDbContext db)
+    : GenericRepository<Message>(db),
+        IContactRepository
+{
+    public async Task<Guid> Receive(Message m)
+    {
+        var query = Db.Messages.Where(x => x.RequestId == m.RequestId).Select(x => x.Id);
+        var id = await query.FirstOrDefaultAsync();
+        if (id != Guid.Empty)
+            return id;
+        Db.Messages.Add(m);
+        try
+        {
+            await CommitAsync();
+            return m.Id;
+        }
+        catch (DbUpdateException)
+        {
+            id = await query.FirstOrDefaultAsync();
+            if (id == Guid.Empty)
+                throw;
+            return id;
+        }
+    }
+}

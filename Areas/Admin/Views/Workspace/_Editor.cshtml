@@ -1,0 +1,30 @@
+@model EditorItem
+@using ManikantPortFolio.Helpers
+@{
+var draft=Model.Draft;
+var fields=Rules.Fields[Model.Kind].Replace("?","").Replace("links","linkedin github").Split(' ').ToList();
+if(Model.Kind!="settings")fields.Add("displayOrder");
+}
+<form method="post" class="editor" data-id="@(Model.Id==Guid.Empty?"":Model.Id)" data-version="@Model.Version">
+@if(Model.Kind=="settings"){<p>Each switch also requires the corresponding server feature and credentials.</p>}
+@if(Model.Kind=="profile"){<p>Use approved asset IDs from Resume &amp; images. Leave optional links or IDs blank to hide them.</p>}
+@foreach(string key in fields){
+var node=key is "linkedin" or "github"?draft["links"]?[key]:draft[key];
+string value=node is System.Text.Json.Nodes.JsonArray arr?string.Join(", ",arr.Select(n=>n?.ToString())):node?.ToString()??"";
+<label id="@(Model.Kind=="profile"?key:null)">@key
+@if(key is "tags" or "labels"){<span> (comma separated)</span>}
+@if(key is "approved" or "nameApproved" or "ai" or "email" or "analytics" or "motion"){<input type="checkbox" name="@key" checked="@(value=="true")"/>}
+else if(key=="category"){<select name="@key">@foreach(var option in Editorial.Categories){<option selected="@(option==value)">@option</option>}</select>}
+else if(key=="displayOrder"){<input name="@key" type="number" value="@(value==""?"0":value)" required/>}
+else if(key is "summary" or "bio" or "problem" or "contribution" or "workflow" or "outcome"){<textarea maxlength="2000" name="@key" required>@value</textarea>}
+else{<input name="@key" value="@value" maxlength="2000" required="@(key=="linkedin"||Rules.Fields[Model.Kind].Split(' ').Contains(key))"/>}
+</label>}
+<details><summary>Private preview</summary><div class="preview panel"></div></details>
+<div class="actions"><button type="submit" class="primary">@(Model.Kind=="settings"?"Apply settings":"Save draft")</button>
+@if(Model.Id!=Guid.Empty&&Model.Kind!="settings"){
+<button type="button" data-revision="@Model.Latest" data-op="publish">Publish</button>
+@if(Model.Kind!="profile"){<button type="button" data-revision="@Model.Latest" data-op="archive">Archive</button>}
+}</div>
+@if(Model.History.Length>0){<details><summary>Revision history</summary>
+@foreach(var revision in Model.History){<p>@revision.CreatedUtc.ToString("u") · @revision.Status <button type="button" data-revision="@revision.Id" data-op="restore">Restore</button></p>}</details>}
+</form>

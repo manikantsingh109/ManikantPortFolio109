@@ -1,0 +1,22 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+
+  <PropertyGroup>
+    <TargetFramework>net9.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <UserSecretsId>ManikantPortfolio-local</UserSecretsId>
+    <RestorePackagesWithLockFile>true</RestorePackagesWithLockFile>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="Microsoft.AspNetCore.OpenApi" Version="9.0.23" />
+    <PackageReference Include="Microsoft.AspNetCore.Identity.EntityFrameworkCore" Version="9.0.23" />
+    <PackageReference Include="Microsoft.EntityFrameworkCore.SqlServer" Version="9.0.23" />
+    <PackageReference Include="Microsoft.EntityFrameworkCore.Design" Version="9.0.23" PrivateAssets="all"/>
+    <PackageReference Include="SkiaSharp" Version="3.119.4" />
+    <PackageReference Include="SkiaSharp.NativeAssets.Linux.NoDependencies" Version="3.119.4" />
+    <Content Update="appsettings.Development.json" CopyToPublishDirectory="Never"/>
+  </ItemGroup>
+
+<PropertyGroup Condition="'$(PortfolioTests)' == 'true' and '$(Configuration)' == 'Debug'"><DefineConstants>$(DefineConstants);PORTFOLIO_TEST</DefineConstants></PropertyGroup>
+<ItemGroup Condition="'$(PortfolioTests)' == 'true' and '$(Configuration)' == 'Debug'"><Compile Include="../tests/TestFixture.cs" Link="Tests/TestFixture.cs"/></ItemGroup>
+</Project>

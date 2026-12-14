@@ -1,0 +1,8 @@
+@inject IConfiguration Config
+<header><div class="wrap d-flex align-items-center justify-content-between">
+<a class="logo" href="/">M<span>S</span></a>@if(Config.GetValue<bool>("Demo")){<small id="demo">Demo</small>}
+@if(ViewData["Admin"] is true){<b>Owner workspace</b>@if(User.Identity?.IsAuthenticated==true){<button id="logout">Sign out</button>}}
+else{<partial name="_Navbar"/>}
+<button aria-label="Toggle theme" class="icon" id="theme">☼</button>
+@if(ViewData["Admin"] is not true){<button id="menu" class="icon" aria-controls="site-nav" aria-expanded="false" aria-label="Menu">☰</button>}
+</div></header>

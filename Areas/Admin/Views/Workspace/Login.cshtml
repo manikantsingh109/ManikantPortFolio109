@@ -1,0 +1,6 @@
+@{ViewData["Title"]="Owner login";}
+<div class="admin"><form class="login panel" id="login" method="post">
+@Html.AntiForgeryToken()
+<h2>Owner login</h2><label>Password<input name="password" type="password" required autocomplete="current-password"/></label>
+<label>Authenticator code<input name="code" required inputmode="numeric" pattern="[0-9]{6}" autocomplete="one-time-code"/></label>
+<button class="primary">Sign in</button><p class="notice" role="status"></p></form></div>

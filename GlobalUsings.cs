@@ -1,0 +1,11 @@
+global using ManikantPortFolio.Data;
+global using ManikantPortFolio.Models.Entities;
+global using ManikantPortFolio.Models.DTOs;
+global using ManikantPortFolio.Models.ViewModels;
+global using ManikantPortFolio.Interfaces;
+global using ManikantPortFolio.Repositories;
+global using ManikantPortFolio.Services;
+global using ManikantPortFolio.Helpers;
+global using System.Text.Json.Nodes;
+global using Microsoft.EntityFrameworkCore;
+global using ManikantPortFolio.Areas.Admin.ViewModels;

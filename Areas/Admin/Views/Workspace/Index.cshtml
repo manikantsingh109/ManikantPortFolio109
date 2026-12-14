@@ -1,0 +1,46 @@
+@model WorkspaceModel
+@{
+string section=Model.Section;
+var tabs=new Dictionary<string,string>{{"dashboard","Dashboard"},{"profile","Profile"},{"projects","Projects"},{"skills","Skills"},{"experience","Experience"},{"metrics","Achievements"},{"assets","Resume & images"},{"messages","Messages"},{"analytics","Analytics"},{"settings","Settings"},{"password","Change password"}};
+ViewData["Title"]=tabs[section];
+}
+<div class="admin" data-section="@(section)">
+@Html.AntiForgeryToken()
+<div class="admin-nav">
+@foreach(var t in tabs){<a href="/admin/@t.Key" aria-current="@(section==t.Key?"page":null)">@t.Value</a>}
+<a href="/admin/profile#education">Education</a><a href="/admin/profile#linkedin">Social media</a>
+</div>
+<h2>@tabs[section]</h2><p role="status" class="notice"></p>
+@if(Model.Stats is {} stats){
+<div class="impact"><div>Published projects <b>@stats.Projects</b></div><div>Unread messages <b>@stats.Unread</b></div><div>Page views <b>@stats.Views</b></div></div>}
+@if(Model.Report is {} report){
+<div class="actions">@foreach(int n in new[]{7,30,90}){<a class="btn" href="?days=@n">@n days</a>}</div>
+<p>@Model.Days days · @report.Contacts contacts · @report.PageViews.Sum(v=>v.Count) page views</p>
+@foreach(var v in report.PageViews){<div class="line"><small>@v.Day</small><span>@v.Route · @v.Count</span></div>}}
+@if(section=="password"){<form class="panel" id="password" method="post">
+<label>Current password<input type="password" name="currentPassword" autocomplete="current-password" required/></label>
+<label>New password (14+ characters with mixed case, a number and symbol)<input type="password" name="newPassword" minlength="14" autocomplete="new-password" required/></label>
+<button class="primary">Change password &amp; sign out</button></form>}
+@if(Model.Messages!=null){
+<div class="actions">@foreach(var status in new[]{"All","New","Read","Archived"}){<a href="@(status=="All"?"/admin/messages":"?status="+status)" class="btn">@status</a>}</div>
+@foreach(var m in Model.Messages){<article class="panel" data-id="@m.Id"><h3>@m.Subject</h3>@m.Name · @m.Email · @m.CreatedUtc.ToString("u")<p>@m.Status · Notification @m.Notification.State @m.Notification.LastErrorCode</p>
+<p class="message">@m.Body</p><div class="actions">@foreach(var op in new[]{"Read","Archived","New","Delete"}){<button data-message="@op">@op</button>}</div></article>}}
+@if(Model.Assets!=null){
+<form id="upload" class="panel" method="post" enctype="multipart/form-data"><label>Reviewed public copy only · PDF up to 5 MB or image up to 2 MB<input type="file" accept="application/pdf,image/jpeg,image/png,image/webp" name="file" required/></label><label>Image alt text<input name="alt" maxlength="250"/></label><button>Upload privately</button></form>
+@foreach(var asset in Model.Assets){<article class="panel">@asset.Alt · @asset.Mime · @asset.Bytes bytes<p>Asset ID @asset.Id</p>
+@if(!asset.Approved){<button data-approve="@asset.Id">Approve</button>}else{<b>Approved</b>}}</article>}}
+@if(Model.Entries!=null){
+@if(section is not ("profile" or "settings")){
+<details class="panel"><summary>Create</summary><partial name="_Editor" model="@(new EditorItem(Guid.Empty,section,Guid.Empty,string.Empty,new(),false,[]))"/></details>}
+@foreach(var entry in Model.Entries){
+var d=entry.Draft;
+@if(section is "settings" or "profile"){<partial name="_Editor" model="entry"/>}
+else{
+<article class="panel"><h3>@(d["title"]??d["role"]??d["group"]??d["label"])</h3>
+<p>@(entry.Published?"Published version available":"Private") · @entry.Id</p>
+<details><summary>Edit</summary><partial name="_Editor" model="entry"/></details></article>}
+}}
+<div class="actions">
+@if(Model.Page>1){<a href="?page=@(Model.Page-1)&status=@Model.Status">Previous</a>}
+@if(Model.Total>20*Model.Page){<a href="?page=@(Model.Page+1)&status=@Model.Status">Next</a>}</div></div>
+

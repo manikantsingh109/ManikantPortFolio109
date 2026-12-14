@@ -1,0 +1,32 @@
+@model ProfileModel
+<section class="hero duo">
+    <div>
+      <div class="eyebrow"><i></i> @Model.Location</div>
+      <h1>@Model.Name</h1>
+      <strong>@Model.Headline</strong>
+      <p>@Model.Summary</p>
+      <div class="row">
+        <a class="primary" href="#work">View my work ↓</a
+        ><a class="btn" href="#contact">Get in touch ↗</a>@if(Model.ResumeUrl!=null){<a
+          href="@Model.ResumeUrl"
+          >Download CV</a
+        >}
+      </div>
+    </div>
+    <div class="console">
+      <div class="bar">
+        <b>GET</b> /api/v1/profile
+        <a href="#api" id="hero-run">Run API ▷</a>
+      </div>
+      <div class="code">
+        <em>01</em> &#123;<br /><em>02</em>　"name":
+        <span>"@Model.Name"</span>,<br /><em>03</em>　"headline":
+        <span>"@Model.Headline"</span>,<br /><em>04</em>　"location":
+        <span>"@Model.Location"</span>,<br /><em>05</em>　"links": &#123;<br /><em
+          >06</em
+        >　　 "linkedin": <a href="@Model.Links.Linkedin">"View profile ↗"</a
+        ><br /><em>07</em>　&#125;<br /><em>08</em> &#125;
+      </div>
+      <div class="bar"><i></i> Profile preview <small>JSON</small></div>
+    </div>
+  </section>

@@ -1,0 +1,10 @@
+@model ProjectModel[]
+<section id="work"><div class="eyebrow">01 / Portfolio</div><h2>Selected work</h2>
+<div class="row filters" role="group" aria-label="Filter by domain">
+@foreach(var filter in new[]{"All","Government","Healthcare","Education","AI"}){<button data-filter="@filter" aria-pressed="@(filter=="All"?"true":"false")">@filter</button>}
+</div>
+<div class="cards">@for(int i=0;i<Model.Length;i++){var x=Model[i];
+<article data-category="@x.Category"><img src="@(x.CoverUrl??$"/images/{i%6}.svg")" alt="" loading="lazy"/>
+<div class="pad"><small>@x.Category</small><h3>@x.Title</h3><p>@x.Contribution</p>
+<div class="row">@foreach(var tag in x.Tags.Take(3)){<code>@tag</code>}</div>
+<a href="/projects/@x.Slug">Case study ↗</a></div></article>}</div></section>

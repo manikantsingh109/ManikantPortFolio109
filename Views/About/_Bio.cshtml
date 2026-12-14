@@ -1,0 +1,3 @@
+@model ProfileModel
+<section id="about" class="duo"><div><div class="eyebrow">05 / About</div><h2>About me</h2><p>@Model.Bio</p>@Model.Education</div>
+@if(Model.PortraitUrl!=null){<img src="@Model.PortraitUrl" alt="@Model.Name"/>}else{<div class="mono">MS</div>}</section>

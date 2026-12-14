@@ -1,0 +1,8 @@
+@model SiteModel
+<section id="api" class="duo"><div><div class="eyebrow">04 / Interactive</div><h2>API explorer</h2>
+<div class="console"><div class="bar"><b>GET</b> /api/v1/profile</div>
+<div class="pad"><div class="row"><button class="primary" id="run">Run API</button><button id="copy" hidden>Copy</button></div><p role="status"></p><pre id="response" data-example="@JsonSerializer.Serialize(Model.Profile,JsonSerializerOptions.Web)"></pre></div></div></div>
+@if(Model.Features.Ai){<form id="ask"><h3>Ask Manikant</h3>
+@foreach(var q in new[]{"What did Manikant build for hospitals?","How has he used SQL Server?","Which projects use AI?"}){<button type="button" class="question">@q</button>}
+<label>Questions go to Google Gemini. Avoid personal data.<textarea name="question" maxlength="400" required></textarea></label><button>Ask</button><p role="status"></p><div id="answers"></div></form>}
+</section>

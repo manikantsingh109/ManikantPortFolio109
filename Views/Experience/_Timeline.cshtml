@@ -1,0 +1,3 @@
+@model ExperienceModel[]
+<section id="experience"><div class="eyebrow">02 / Experience</div><h2>Building .NET applications since March 2023</h2>
+@foreach(var x in Model){<div class="line"><small>@x.Dates</small><div><h3>@x.Role</h3>@x.Employer<p>@x.Summary</p></div></div>}</section>

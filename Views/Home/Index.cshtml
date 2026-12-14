@@ -1,0 +1,22 @@
+@model SiteModel
+@{
+var p=Model.Profile;
+ViewData["Title"]=p.Headline;ViewData["Name"]=p.Name;ViewData["Description"]=p.Summary;ViewData["Motion"]=Model.Features.Motion;ViewData["Analytics"]=Model.Features.Analytics;
+ViewData["Person"]=JsonSerializer.Serialize(new Dictionary<string,string>{{"@context","https://schema.org"},{"@type","Person"},{"name",p.Name},{"jobTitle",p.Headline}});
+}
+<partial name="_Hero" model="p"/>
+<div class="impact">
+@if(Model.Metrics.Length==0){
+<a href="#api"><b>{ }</b>API development <span>↗</span></a>
+<a href="#skills"><b>▤</b>SQL optimisation <span>↗</span></a>
+<a href="#work"><b>✧</b>Document automation <span>↗</span></a>
+}else{@foreach(var m in Model.Metrics){<div><b><span class="counter">@m.Value</span> @m.Label</b><br/>@m.Context</div>}}
+</div>
+<partial name="~/Views/Project/_Work.cshtml" model="Model.Projects"/>
+<partial name="~/Views/Experience/_Timeline.cshtml" model="Model.Experience"/>
+<section id="skills"><div class="eyebrow">03 / Expertise</div><h2>Skills</h2>
+@foreach(var group in Model.Skills){<div class="line"><b><span aria-hidden="true" class="tech">◇</span> @group.Group</b><div class="row">@foreach(var label in group.Labels){<code>@label</code>}</div></div>}
+</section>
+<partial name="_Explorer" model="Model"/>
+<partial name="~/Views/About/_Bio.cshtml" model="p"/>
+<partial name="~/Views/Contact/_Form.cshtml" model="p"/>
