@@ -30,7 +30,7 @@ else{<link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap-reboot.min.
 <link rel="stylesheet" href="~/css/portfolio.css" asp-append-version="true"/>
 }
 </head>
-<body data-analytics="@(ViewData["Analytics"] is true?"yes":"no")" data-motion="@(ViewData["Motion"] is true?"yes":"no")">
+<body data-motion="@(ViewData["Motion"] is true?"yes":"no")">
 @if(home){
 <a class="visually-hidden-focusable" href="#main">Skip to content</a>
 <partial name="_HomeNav"/>

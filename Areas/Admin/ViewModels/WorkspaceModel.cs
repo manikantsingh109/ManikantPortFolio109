@@ -1,22 +1,16 @@
 namespace ManikantPortFolio.Areas.Admin.ViewModels;
 
-public record HistoryItem(Guid Id, string Status, DateTimeOffset CreatedUtc);
-
 public record EditorItem(
     Guid Id,
     string Kind,
-    Guid Latest,
     string Version,
     JsonObject Draft,
-    bool Published,
-    HistoryItem[] History
+    bool Published
 );
 
-public record Dashboard(int Projects, int Unread, int Views);
+public record Dashboard(int Projects, int Unread, int Messages);
 
 public record AssetItem(Guid Id, string Mime, string Alt, bool Approved, long Bytes);
-
-public record NotificationItem(string State, string? LastErrorCode);
 
 public record InboxItem(
     Guid Id,
@@ -25,13 +19,8 @@ public record InboxItem(
     string Subject,
     string Body,
     string Status,
-    DateTimeOffset CreatedUtc,
-    NotificationItem Notification
+    DateTimeOffset CreatedUtc
 );
-
-public record ViewCount(DateOnly Day, string Route, int Count);
-
-public record Analytics(int Contacts, ViewCount[] PageViews);
 
 public record Page<T>(T[] Items, int Total, int Number, int Size);
 
@@ -41,11 +30,9 @@ public record WorkspaceModel(
     EditorItem[]? Entries = null,
     InboxItem[]? Messages = null,
     AssetItem[]? Assets = null,
-    Analytics? Report = null,
     int Page = 1,
     int Total = 0,
-    string? Status = null,
-    int Days = 30
+    string? Status = null
 );
 
 public record State(string Status);

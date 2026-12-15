@@ -27,8 +27,8 @@ Run these read-only checks with the runtime identity in the selected database.
 ```sql
 SELECT COUNT(*) AS PublishedProfiles FROM dbo.Items WHERE Kind = 'profile' AND Published IS NOT NULL;
 SELECT TOP (0) Id FROM dbo.Messages;
-SELECT TOP (0) Id FROM dbo.Jobs;
-SELECT TOP (0) Id FROM dbo.AspNetUsers;
+SELECT TOP (0) Id FROM dbo.Assets;
+SELECT TOP (0) Id FROM dbo.Owners;
 ```
 
 Exactly one profile must be published. Restore or publish the correct profile if missing and resolve duplicates before going live. SQL error 4060 indicates the database could not be opened. Check the catalog and login mapping. For 18456 check authentication and database access. For 208 check schema and database selection. Use the inner error numbers in the new logs to distinguish these cases.
@@ -64,7 +64,6 @@ Both the published settings and the environment feature flag must enable each fe
 | Gemini__ApiKey | <API secret> |
 | Gemini__Model | <enabled model ID> |
 | Gemini__DailyLimit | 20 |
-| Features__Analytics | false |
 | Features__Motion | false |
 | Privacy__RetentionDays | 90 |
 | Storage__Scanner | /usr/bin/clamscan |

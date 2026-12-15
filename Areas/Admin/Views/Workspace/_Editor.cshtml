@@ -22,9 +22,7 @@ else{<input name="@key" value="@value" maxlength="2000" required="@(key=="linked
 <details><summary>Private preview</summary><div class="preview panel"></div></details>
 <div class="actions"><button type="submit" class="primary">@(Model.Kind=="settings"?"Apply settings":"Save draft")</button>
 @if(Model.Id!=Guid.Empty&&Model.Kind!="settings"){
-<button type="button" data-revision="@Model.Latest" data-op="publish">Publish</button>
-@if(Model.Kind!="profile"){<button type="button" data-revision="@Model.Latest" data-op="archive">Archive</button>}
+<button type="button" data-op="publish">Publish</button>
+@if(Model.Kind!="profile"){<button type="button" data-op="archive">Archive</button>}
 }</div>
-@if(Model.History.Length>0){<details><summary>Revision history</summary>
-@foreach(var revision in Model.History){<p>@revision.CreatedUtc.ToString("u") · @revision.Status <button type="button" data-revision="@revision.Id" data-op="restore">Restore</button></p>}</details>}
 </form>

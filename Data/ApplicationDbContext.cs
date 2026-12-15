@@ -1,17 +1,10 @@
-using Microsoft.AspNetCore.Identity;
-using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
-
 namespace ManikantPortFolio.Data;
 
-public class ApplicationDbContext(DbContextOptions<ApplicationDbContext> options)
-    : IdentityDbContext<IdentityUser>(options)
+public class ApplicationDbContext(DbContextOptions<ApplicationDbContext> options) : DbContext(options)
 {
+    public DbSet<OwnerAccount> Owners => Set<OwnerAccount>();
     public DbSet<Content> Items => Set<Content>();
-    public DbSet<Revision> Revisions => Set<Revision>();
     public DbSet<Message> Messages => Set<Message>();
-    public DbSet<Job> Jobs => Set<Job>();
-    public DbSet<Daily> Counts => Set<Daily>();
-    public DbSet<Audit> Audits => Set<Audit>();
     public DbSet<Asset> Assets => Set<Asset>();
 
     protected override void OnModelCreating(ModelBuilder b)

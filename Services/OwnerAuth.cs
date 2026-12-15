@@ -1,4 +1,5 @@
 using System.Security.Claims;
+using ManikantPortFolio.Extensions;
 using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Identity;
 
@@ -13,40 +14,55 @@ public interface IOwnerAuth
     Task<IResult> Logout(HttpContext ctx);
 }
 
-public class OwnerAuth(UserManager<IdentityUser> users) : IOwnerAuth
+public class OwnerAuth(ApplicationDbContext db, IPasswordHasher<OwnerAccount> hasher) : IOwnerAuth
 {
+    internal static bool IsValidPassword(string password) =>
+        password.Length >= 14
+        && password.Any(char.IsUpper)
+        && password.Any(char.IsLower)
+        && password.Any(char.IsDigit)
+        && password.Any(c => !char.IsLetterOrDigit(c));
+
     public async Task<IResult> LoginUser(Login input, HttpContext ctx)
     {
-        var user = await users.FindByNameAsync("owner");
-        if (user == null || !await users.IsInRoleAsync(user, "Owner"))
+        var user = await db.Owners.SingleOrDefaultAsync(x => x.UserName == "owner");
+        if (user == null)
             return Results.Unauthorized();
-        if (await users.IsLockedOutAsync(user))
+        if (user.LockoutEndUtc > DateTimeOffset.UtcNow)
         {
             ctx.Response.Headers.RetryAfter = "900";
             return Results.StatusCode(429);
         }
+        var pwdResult = hasher.VerifyHashedPassword(user, user.PasswordHash, input.Password ?? "");
         if (
             !user.TwoFactorEnabled
-            || !await users.CheckPasswordAsync(user, input.Password ?? "")
-            || !await users.VerifyTwoFactorTokenAsync(
-                user,
-                TokenOptions.DefaultAuthenticatorProvider,
-                input.Code ?? ""
-            )
+            || pwdResult == PasswordVerificationResult.Failed
+            || !Totp.Verify(user.AuthenticatorKey, input.Code ?? "")
         )
         {
-            await users.AccessFailedAsync(user);
+            user.AccessFailedCount++;
+            if (user.AccessFailedCount >= 5)
+            {
+                user.LockoutEndUtc = DateTimeOffset.UtcNow.AddMinutes(15);
+                user.AccessFailedCount = 0;
+            }
+            await db.SaveChangesAsync();
             return Results.Unauthorized();
         }
-        await users.ResetAccessFailedCountAsync(user);
+        if (pwdResult == PasswordVerificationResult.SuccessRehashNeeded)
+            user.PasswordHash = hasher.HashPassword(user, input.Password!);
+        user.AccessFailedCount = 0;
+        user.LockoutEndUtc = null;
+        await db.SaveChangesAsync();
+
         await ctx.SignInAsync(
             new ClaimsPrincipal(
                 new ClaimsIdentity(
                     [
-                        new(ClaimTypes.NameIdentifier, user.Id),
+                        new(ClaimTypes.NameIdentifier, user.Id.ToString()),
                         new(ClaimTypes.Name, "owner"),
                         new(ClaimTypes.Role, "Owner"),
-                        new("stamp", user.SecurityStamp!),
+                        new("stamp", user.SecurityStamp),
                     ],
                     "Cookies"
                 )
@@ -57,26 +73,35 @@ public class OwnerAuth(UserManager<IdentityUser> users) : IOwnerAuth
 
     public async Task<IResult> Logout(HttpContext ctx)
     {
-        var u = await users.GetUserAsync(ctx.User);
+        var u = await db.Owners.SingleOrDefaultAsync(x => x.UserName == "owner");
         if (u != null)
-            await users.UpdateSecurityStampAsync(u);
+        {
+            u.SecurityStamp = Guid.NewGuid().ToString("N");
+            await db.SaveChangesAsync();
+        }
         await ctx.SignOutAsync();
         return Results.NoContent();
     }
 
     public async Task<IResult> Change(PasswordChange input, HttpContext ctx)
     {
-        var u = await users.GetUserAsync(ctx.User);
+        var u = await db.Owners.SingleOrDefaultAsync(x => x.UserName == "owner");
         if (u == null)
             return Results.Unauthorized();
-        var result = await users.ChangePasswordAsync(u, input.CurrentPassword, input.NewPassword);
-        if (!result.Succeeded)
+        if (hasher.VerifyHashedPassword(u, u.PasswordHash, input.CurrentPassword) == PasswordVerificationResult.Failed)
+            return Results.ValidationProblem(
+                new Dictionary<string, string[]> { { "password", ["Incorrect password."] } }
+            );
+        if (!IsValidPassword(input.NewPassword))
             return Results.ValidationProblem(
                 new Dictionary<string, string[]>
                 {
-                    { "password", result.Errors.Select(e => e.Description).ToArray() },
+                    { "password", ["Password must be 14+ characters with mixed case, digit, and symbol."] },
                 }
             );
+        u.PasswordHash = hasher.HashPassword(u, input.NewPassword);
+        u.SecurityStamp = Guid.NewGuid().ToString("N");
+        await db.SaveChangesAsync();
         await ctx.SignOutAsync();
         return Results.NoContent();
     }

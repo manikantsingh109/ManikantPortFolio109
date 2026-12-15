@@ -13,7 +13,7 @@ public static class Rules
         ["experience"] = "dates role employer summary ?startMonth ?endMonth",
         ["skills"] = "group labels ?iconKey",
         ["metrics"] = "value label context approved ?projectId",
-        ["settings"] = "ai email analytics motion",
+        ["settings"] = "ai email motion",
     };
 
     public static bool Valid(string kind, JsonObject j)
@@ -67,7 +67,7 @@ public static class Rules
                     return false;
                 continue;
             }
-            if (k is "approved" or "nameApproved" or "ai" or "email" or "analytics" or "motion")
+            if (k is "approved" or "nameApproved" or "ai" or "email" or "motion")
             {
                 if (v is not JsonValue flag || !flag.TryGetValue<bool>(out _))
                     return false;

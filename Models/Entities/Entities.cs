@@ -12,6 +12,25 @@ public abstract class Row
     public byte[] Version { get; set; } = [];
 }
 
+public class OwnerAccount : Row
+{
+    [MaxLength(64)]
+    public required string UserName { get; set; }
+
+    [MaxLength(512)]
+    public required string PasswordHash { get; set; }
+
+    [MaxLength(64)]
+    public string SecurityStamp { get; set; } = Guid.NewGuid().ToString("N");
+
+    [MaxLength(64)]
+    public string AuthenticatorKey { get; set; } = "";
+
+    public bool TwoFactorEnabled { get; set; }
+    public int AccessFailedCount { get; set; }
+    public DateTimeOffset? LockoutEndUtc { get; set; }
+}
+
 public class Content : Row
 {
     [MaxLength(20)]
@@ -28,21 +47,6 @@ public class Content : Row
     public Guid? CoverId { get; set; }
     public string? Published { get; set; }
     public string Draft { get; set; } = "{}";
-    public Guid Latest { get; set; }
-    public List<Revision> History { get; set; } = [];
-}
-
-public class Revision : Row
-{
-    public Guid ContentId { get; set; }
-    public required string Snapshot { get; set; }
-
-    [MaxLength(20)]
-    public required string Status { get; set; }
-
-    [MaxLength(64)]
-    public string AuthorId { get; set; } = "seed";
-    public DateTimeOffset? PublishedUtc { get; set; }
 }
 
 public class Asset : Row
@@ -54,16 +58,6 @@ public class Asset : Row
     public required string Alt { get; set; }
     public bool Approved { get; set; }
     public long Bytes { get; set; }
-}
-
-public class Audit : Row
-{
-    [MaxLength(64)]
-    public required string Actor { get; set; }
-
-    [MaxLength(40)]
-    public required string Operation { get; set; }
-    public Guid EntityId { get; set; }
 }
 
 public class Message : Row
@@ -85,27 +79,4 @@ public class Message : Row
     [MaxLength(12)]
     public string Status { get; set; } = "New";
     public DateTimeOffset ExpiresUtc { get; set; }
-    public Job Notification { get; set; } = new();
-}
-
-public class Job : Row
-{
-    public Guid MessageId { get; set; }
-    public int Attempts { get; set; }
-    public DateTimeOffset NextAttemptUtc { get; set; } = DateTimeOffset.UtcNow;
-
-    [MaxLength(20)]
-    public string State { get; set; } = "Off";
-
-    [MaxLength(40)]
-    public string? LastErrorCode { get; set; }
-}
-
-public class Daily : Row
-{
-    public DateOnly Day { get; set; } = DateOnly.FromDateTime(DateTime.UtcNow);
-
-    [MaxLength(120)]
-    public required string Route { get; set; }
-    public int Count { get; set; }
 }

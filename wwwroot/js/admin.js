@@ -121,11 +121,11 @@
         this.dataset.version,
       );
     });
-  $("[data-revision]").on("click", function () {
+  $("[data-op]").on("click", function () {
     const op = this.dataset.op;
-    if (confirm(op + " this revision?"))
+    if (confirm(op + " this entry?"))
       send(
-        "admin/revisions/" + this.dataset.revision + "/" + op,
+        "admin/" + section + "/" + this.form.dataset.id + "/" + op,
         {},
         "POST",
         this.form.dataset.version,

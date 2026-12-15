@@ -2,7 +2,7 @@
 @{
 ViewData["HomeDesign"]=true;
 var p=Model.Profile;
-ViewData["Title"]=p.Headline;ViewData["Name"]=p.Name;ViewData["Description"]=p.Summary;ViewData["Motion"]=Model.Features.Motion;ViewData["Analytics"]=Model.Features.Analytics;
+ViewData["Title"]=p.Headline;ViewData["Name"]=p.Name;ViewData["Description"]=p.Summary;ViewData["Motion"]=Model.Features.Motion;
 ViewData["Person"]=JsonSerializer.Serialize(new Dictionary<string,string>{{"@context","https://schema.org"},{"@type","Person"},{"name",p.Name},{"jobTitle",p.Headline}});
 }
 <partial name="_Hero" model="p"/>

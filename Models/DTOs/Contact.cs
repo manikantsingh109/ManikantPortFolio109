@@ -5,7 +5,7 @@ namespace ManikantPortFolio.Models.DTOs;
 
 public record Contact(Guid RequestId, string? Name, string? Email, string? Subject, string? Body)
 {
-    public Message? Parse(int days, bool mail)
+    public Message? Parse(int days)
     {
         string n = Name?.Trim() ?? "",
             e = Email?.Trim() ?? "",
@@ -31,7 +31,6 @@ public record Contact(Guid RequestId, string? Name, string? Email, string? Subje
             Body = b,
             RequestId = RequestId,
             ExpiresUtc = DateTimeOffset.UtcNow.AddDays(days),
-            Notification = new() { State = mail ? "Pending" : "Off" },
         };
     }
 }

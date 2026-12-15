@@ -20,9 +20,8 @@ public class ManagementController(IAdminService admin, IFileService files, IOwne
         Guid? id,
         int page = 1,
         int pageSize = 20,
-        string? status = null,
-        int days = 30
-    ) => admin.Read(resource, id, page, pageSize, status, days);
+        string? status = null
+    ) => admin.Read(resource, id, page, pageSize, status);
 
     [HttpPut("{resource}/{id:guid?}")]
     public Task<IResult> Edit(string resource, Guid? id, [FromBody] JsonObject draft) =>
@@ -32,8 +31,9 @@ public class ManagementController(IAdminService admin, IFileService files, IOwne
     public Task<IResult> Create(string resource, [FromBody] JsonObject draft) =>
         admin.Write(resource, null, draft, true);
 
-    [HttpPost("revisions/{id:guid}/{operation}")]
-    public Task<IResult> Revision(Guid id, string operation) => admin.Revise(id, operation);
+    [HttpPost("{resource}/{id:guid}/{operation}")]
+    public Task<IResult> StatusAction(string resource, Guid id, string operation) =>
+        admin.Status(resource, id, operation);
 
     [HttpPatch("messages/{id:guid}")]
     public Task<IResult> Status(Guid id, State input) => admin.Message(id, input.Status, false);

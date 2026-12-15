@@ -1,5 +1,3 @@
-using System.Security.Claims;
-
 namespace ManikantPortFolio.Services;
 
 public interface IAdminService
@@ -8,12 +6,11 @@ public interface IAdminService
         string section,
         int page,
         string? status,
-        int days,
         int size = 20
     );
-    Task<IResult> Read(string resource, Guid? id, int page, int size, string? status, int days);
+    Task<IResult> Read(string resource, Guid? id, int page, int size, string? status);
     Task<IResult> Write(string resource, Guid? id, JsonObject draft, bool create);
-    Task<IResult> Revise(Guid id, string action);
+    Task<IResult> Status(string resource, Guid id, string operation);
     Task<IResult> Message(Guid id, string? status, bool delete);
 }
 
@@ -25,7 +22,6 @@ public class AdminService(
 ) : IAdminService
 {
     HttpContext Context => accessor.HttpContext!;
-    string Actor => Context.User.FindFirstValue(ClaimTypes.NameIdentifier)!;
 
     bool Matches(Row c) =>
         Context.Request.Headers.IfMatch.ToString().Trim('"') == Convert.ToBase64String(c.Version);
@@ -34,13 +30,9 @@ public class AdminService(
         new(
             c.Id,
             c.Kind,
-            c.Latest,
             Convert.ToBase64String(c.Version),
             JsonNode.Parse(c.Draft)!.AsObject(),
-            c.Published != null,
-            c.History.OrderByDescending(r => r.CreatedUtc)
-                .Select(r => new HistoryItem(r.Id, r.Status, r.CreatedUtc))
-                .ToArray()
+            c.Published != null
         );
 
     async Task<IResult> Save(Content c, JsonObject j, string status)
@@ -86,9 +78,7 @@ public class AdminService(
             }
         }
         c.Draft = j.ToJsonString();
-        c.Record(status, Actor);
-        repo.Record(c.History.Last());
-        repo.Audit(Actor, status, c.Id);
+        c.ApplyStatus(status);
         try
         {
             await repo.CommitAsync();
@@ -109,18 +99,15 @@ public class AdminService(
         string section,
         int page,
         string? status,
-        int days,
         int size = 20
     )
     {
-        if (page is < 1 or > 1000000 || size is < 1 or > 50 || days is not (7 or 30 or 90))
+        if (page is < 1 or > 1000000 || size is < 1 or > 50)
             return null;
         switch (section)
         {
             case "dashboard":
                 return new(section, Stats: await repo.Dashboard());
-            case "analytics":
-                return new(section, Report: await repo.Report(days), Days: days);
             case "password":
                 return new(section);
             case "messages":
@@ -153,8 +140,7 @@ public class AdminService(
         Guid? id,
         int page,
         int size,
-        string? status,
-        int days
+        string? status
     )
     {
         if (id != null || resource is "profile" or "settings")
@@ -164,17 +150,14 @@ public class AdminService(
             var c = await repo.Load(resource, id);
             return c == null ? Results.NotFound() : Results.Ok(Dto(c));
         }
-        var model = await Workspace(resource, page, status, days, size);
+        var model = await Workspace(resource, page, status, size);
         if (model == null)
             return
-                Editorial.Kinds.Contains(resource)
-                || resource is "analytics" or "messages" or "assets"
+                Editorial.Kinds.Contains(resource) || resource is "messages" or "assets"
                 ? Results.BadRequest()
                 : Results.NotFound();
         if (model.Stats != null)
             return Results.Ok(model.Stats);
-        if (model.Report != null)
-            return Results.Ok(model.Report);
         return Results.Ok(
             new
             {
@@ -208,24 +191,21 @@ public class AdminService(
         return await Save(c, draft, resource == "settings" ? "Published" : "Draft");
     }
 
-    public async Task<IResult> Revise(Guid id, string action)
+    public async Task<IResult> Status(string resource, Guid id, string operation)
     {
-        var c = await repo.Revision(id);
-        if (c == null || action is not ("archive" or "restore" or "publish"))
+        if (!Editorial.Kinds.Contains(resource) || operation is not ("publish" or "archive"))
             return Results.NotFound();
-        if (!Matches(c) || action != "restore" && id != c.Latest)
+        var c = await repo.Load(resource, id);
+        if (c == null)
+            return Results.NotFound();
+        if (!Matches(c))
             return Results.StatusCode(412);
-        if (action == "archive" && c.Kind is "profile" or "settings")
+        if (operation == "archive" && c.Kind is "profile" or "settings")
             return Results.BadRequest();
         return await Save(
             c,
-            JsonNode.Parse(c.History.Single(r => r.Id == id).Snapshot)!.AsObject(),
-            action switch
-            {
-                "publish" => "Published",
-                "archive" => "Archived",
-                _ => "Draft",
-            }
+            JsonNode.Parse(c.Draft)!.AsObject(),
+            operation == "publish" ? "Published" : "Archived"
         );
     }
 
@@ -240,7 +220,6 @@ public class AdminService(
             contacts.Remove(m);
         else
             m.Status = status!;
-        repo.Audit(Actor, delete ? "Deleted" : status!, id);
         await contacts.CommitAsync();
         return Results.NoContent();
     }

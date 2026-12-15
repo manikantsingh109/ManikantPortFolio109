@@ -4,6 +4,7 @@ public static class Schema
 {
     public static void Configure(ModelBuilder b)
     {
+        b.Entity<OwnerAccount>().HasIndex(x => x.UserName).IsUnique();
         var c = b.Entity<Content>();
         c.HasIndex(x => x.Slug).IsUnique();
         c.HasIndex(x => x.SeedKey).IsUnique();
@@ -11,11 +12,5 @@ public static class Schema
         foreach (var key in new[] { "PortraitId", "CvId", "CoverId" })
             c.HasOne<Asset>().WithMany().HasForeignKey(key);
         b.Entity<Message>().HasIndex(x => x.RequestId).IsUnique();
-        b.Entity<Message>()
-            .HasOne(x => x.Notification)
-            .WithOne()
-            .HasForeignKey<Job>(x => x.MessageId)
-            .OnDelete(DeleteBehavior.Cascade);
-        b.Entity<Daily>().HasIndex(x => new { x.Day, x.Route }).IsUnique();
     }
 }

@@ -65,8 +65,6 @@
       data: JSON.stringify(data),
       timeout: 15000,
     });
-  if (document.body.dataset.analytics === "yes")
-    post("views", { route: location.pathname });
   $("#hero-run,#run").on("click", () => {
     if ($("#run").prop("disabled")) return;
     if ($("#demo").length) {

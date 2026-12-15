@@ -29,11 +29,7 @@ public static class DependencyInjection
         services.AddScoped<IAdminService, AdminService>();
         services.AddScoped<IFileService, FileService>();
         services.AddScoped<IInteractionService, InteractionService>();
-        services.AddScoped<IOutboxRepository, OutboxRepository>();
-        services.AddScoped<IOutboxService, OutboxService>();
         services.AddHttpClient<IGeminiService, GeminiService>().RemoveAllLoggers();
-        if (!config.GetValue<bool>("Demo"))
-            services.AddHostedService<MailWorker>();
         services.IdentityServices();
         services.AddScoped<IPublicApiService, PublicApiService>();
         return services;

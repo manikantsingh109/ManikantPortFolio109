@@ -33,9 +33,6 @@ public class PortfolioApiController(
     [HttpPost("ask"), EnableRateLimiting("ai")]
     public Task<IResult> Ask(AskInput input) => interaction.Ask(input, HttpContext);
 
-    [HttpPost("views"), EnableRateLimiting("views")]
-    public Task<IResult> Views(ViewInput input) => interaction.Track(input);
-
     [HttpGet("/sitemap.xml")]
     public Task<IResult> Sitemap() => api.Sitemap();
 

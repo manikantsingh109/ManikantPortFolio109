@@ -19,11 +19,10 @@ public class WorkspaceController(IAdminService admin) : Controller
     public async Task<IActionResult> Index(
         string section = "dashboard",
         int page = 1,
-        string? status = null,
-        int days = 30
+        string? status = null
     )
     {
-        var model = await admin.Workspace(section, page, status, days);
+        var model = await admin.Workspace(section, page, status);
         return model == null ? NotFound() : View(model);
     }
 }

@@ -1,5 +1,4 @@
 using System.Diagnostics;
-using System.Security.Claims;
 using SkiaSharp;
 
 namespace ManikantPortFolio.Services;
@@ -93,7 +92,6 @@ public class FileService(
         Directory.CreateDirectory(Path.GetDirectoryName(FileName(asset.Id))!);
         await File.WriteAllBytesAsync(FileName(asset.Id), bytes);
         assets.Add(asset);
-        repo.Audit(ctx.User.FindFirstValue(ClaimTypes.NameIdentifier)!, "Upload", asset.Id);
         await repo.CommitAsync();
         return Results.Ok(
             new AssetItem(asset.Id, asset.Mime, asset.Alt, asset.Approved, asset.Bytes)
@@ -133,7 +131,6 @@ public class FileService(
                 return Results.StatusCode(415);
         }
         a.Approved = true;
-        repo.Audit(ctx.User.FindFirstValue(ClaimTypes.NameIdentifier)!, "Approve", id);
         await repo.CommitAsync();
         return Results.Ok(new AssetItem(a.Id, a.Mime, a.Alt, a.Approved, a.Bytes));
     }

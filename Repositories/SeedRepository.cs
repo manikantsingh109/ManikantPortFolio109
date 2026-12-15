@@ -24,7 +24,7 @@ public class SeedRepository(ApplicationDbContext db) : ISeedRepository
                 Draft = o.ToJsonString(),
                 Slug = o["slug"]?.ToString(),
             };
-            c.Record("Published", "seed");
+            c.ApplyStatus("Published");
             db.Items.Add(c);
         }
         Add("profile", root["profile"]!.AsObject(), 0);

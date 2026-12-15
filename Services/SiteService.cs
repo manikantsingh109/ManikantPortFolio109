@@ -50,7 +50,7 @@ public class SiteService(
         var f = JsonNode
             .Parse(rows.FirstOrDefault(c => c.Kind == "settings")?.Published ?? "{}")!
             .AsObject();
-        foreach (var key in new[] { "ai", "analytics", "email", "motion" })
+        foreach (var key in new[] { "ai", "email", "motion" })
             f[key] = f.Yes(key) && config.GetValue<bool>("Features:" + key);
         f["ai"] =
             f.Yes("ai")
@@ -77,7 +77,6 @@ public class SiteService(
             ),
             new(
                 f.Yes("ai"),
-                f.Yes("analytics"),
                 f.Yes("email"),
                 f.Yes("motion"),
                 (int)f["retention"]!

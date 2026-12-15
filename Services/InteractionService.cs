@@ -5,17 +5,36 @@ namespace ManikantPortFolio.Services;
 public interface IInteractionService
 {
     Task<IResult> Ask(AskInput input, HttpContext ctx);
-    Task<IResult> Track(ViewInput input);
 }
 
 public class InteractionService(
     ISiteService site,
-    IAdminRepository repo,
     IGeminiService provider,
     IConfiguration config,
     ILogger<InteractionService> logger
 ) : IInteractionService
 {
+    static readonly object AiLock = new();
+    static DateOnly AiDay = DateOnly.FromDateTime(DateTime.UtcNow);
+    static int AiCount;
+
+    static bool TryConsumeQuota(int limit)
+    {
+        lock (AiLock)
+        {
+            var today = DateOnly.FromDateTime(DateTime.UtcNow);
+            if (AiDay != today)
+            {
+                AiDay = today;
+                AiCount = 0;
+            }
+            if (AiCount >= limit)
+                return false;
+            AiCount++;
+            return true;
+        }
+    }
+
     public const string Unknown =
         "That detail is not in my portfolio. Please use the contact form.";
 
@@ -34,23 +53,6 @@ public class InteractionService(
                 " ",
                 output.Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries).Take(120)
             );
-
-    public async Task<IResult> Track(ViewInput input)
-    {
-        var d = await site.Snapshot();
-        if (!d["features"]!.AsObject().Yes("analytics"))
-            return Results.NoContent();
-        if (
-            input.Route is not ("/" or "/privacy")
-            && !d["projects"]!
-                .AsArray()
-                .OfType<JsonObject>()
-                .Any(x => input.Route == "/projects/" + x.Text("slug"))
-        )
-            return Results.BadRequest();
-        await repo.Count(input.Route!, int.MaxValue);
-        return Results.NoContent();
-    }
 
     public async Task<IResult> Ask(AskInput input, HttpContext ctx)
     {
@@ -96,7 +98,7 @@ public class InteractionService(
             projects.Length == 0
                 ? new[] { "/#skills" }
                 : projects.Select(p => "/projects/" + p.Text("slug")).ToArray();
-        if (!await repo.Count("$ai", config.GetValue<int>("Gemini:DailyLimit")))
+        if (!TryConsumeQuota(config.GetValue<int>("Gemini:DailyLimit")))
         {
             ctx.Response.Headers.RetryAfter = "86400";
             return Results.StatusCode(429);

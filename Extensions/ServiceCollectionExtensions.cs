@@ -32,7 +32,7 @@ public static class ServiceCollectionExtensions
                 ctx.HttpContext.Response.Headers.RetryAfter = "600";
                 return ValueTask.CompletedTask;
             };
-            foreach (var policy in new[] { "contact", "ai", "login", "views" })
+            foreach (var policy in new[] { "contact", "ai", "login" })
                 o.AddPolicy(policy, c =>
                     RateLimitPartition.GetFixedWindowLimiter(
                         c.Connection.RemoteIpAddress?.ToString() ?? "local",
@@ -41,7 +41,6 @@ public static class ServiceCollectionExtensions
                             PermitLimit = policy switch
                             {
                                 "ai" => 10,
-                                "views" => 100,
                                 "login" => 15,
                                 _ => 5,
                             },

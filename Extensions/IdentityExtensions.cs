@@ -1,4 +1,5 @@
 using System.Security.Claims;
+using System.Security.Cryptography;
 using Microsoft.AspNetCore.Identity;
 
 namespace ManikantPortFolio.Extensions;
@@ -7,16 +8,7 @@ public static class Owner
 {
     public static void IdentityServices(this IServiceCollection services)
     {
-        services
-            .AddIdentityCore<IdentityUser>(o =>
-            {
-                o.Password.RequiredLength = 14;
-                o.Lockout.MaxFailedAccessAttempts = 5;
-                o.Lockout.DefaultLockoutTimeSpan = TimeSpan.FromMinutes(15);
-            })
-            .AddRoles<IdentityRole>()
-            .AddEntityFrameworkStores<ApplicationDbContext>()
-            .AddDefaultTokenProviders();
+        services.AddSingleton<IPasswordHasher<OwnerAccount>, PasswordHasher<OwnerAccount>>();
         services.AddScoped<IOwnerAuth, OwnerAuth>();
         services
             .AddAuthentication("Cookies")
@@ -43,18 +35,13 @@ public static class Owner
                 };
                 o.Events.OnValidatePrincipal = async c =>
                 {
-                    var u = await c
-                        .HttpContext.RequestServices.GetRequiredService<UserManager<IdentityUser>>()
-                        .GetUserAsync(c.Principal!);
-                    if (
-                        u?.TwoFactorEnabled != true
-                        || !await c
-                            .HttpContext.RequestServices.GetRequiredService<
-                                UserManager<IdentityUser>
-                            >()
-                            .IsInRoleAsync(u, "Owner")
-                        || u.SecurityStamp != c.Principal!.FindFirstValue("stamp")
-                    )
+                    var db = c.HttpContext.RequestServices.GetRequiredService<ApplicationDbContext>();
+                    var name = c.Principal?.Identity?.Name;
+                    var stamp = c.Principal?.FindFirstValue("stamp");
+                    var u = name == null
+                        ? null
+                        : await db.Owners.AsNoTracking().SingleOrDefaultAsync(x => x.UserName == name);
+                    if (u?.TwoFactorEnabled != true || u.SecurityStamp != stamp)
                         c.RejectPrincipal();
                 };
             });
@@ -74,8 +61,9 @@ public static class Owner
     public static async Task Provision(IServiceProvider provider, bool recover)
     {
         using var scope = provider.CreateScope();
-        var users = scope.ServiceProvider.GetRequiredService<UserManager<IdentityUser>>();
-        var u = await users.FindByNameAsync("owner");
+        var db = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
+        var hasher = scope.ServiceProvider.GetRequiredService<IPasswordHasher<OwnerAccount>>();
+        var u = await db.Owners.SingleOrDefaultAsync(x => x.UserName == "owner");
         if (u != null && !recover)
             throw new InvalidOperationException("Owner exists. Use recover-owner.");
         Console.Write("New password (14+ characters, mixed case, digit, symbol): ");
@@ -93,50 +81,112 @@ public static class Owner
             else if (!char.IsControl(k.KeyChar))
                 pwd += k.KeyChar;
         }
-        void Check(IdentityResult r)
-        {
-            if (!r.Succeeded)
-                throw new InvalidOperationException(string.Join(",", r.Errors.Select(e => e.Code)));
-        }
-        var db = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
-        await using var tx = await db.Database.BeginTransactionAsync();
+        if (!OwnerAuth.IsValidPassword(pwd))
+            throw new InvalidOperationException("Password requires 14+ chars with upper, lower, digit and symbol.");
+
+        var key = Totp.GenerateSecret();
         if (u == null)
         {
-            u = new("owner");
-            Check(await users.CreateAsync(u, pwd));
+            u = new OwnerAccount
+            {
+                UserName = "owner",
+                PasswordHash = "",
+                AuthenticatorKey = key,
+            };
+            u.PasswordHash = hasher.HashPassword(u, pwd);
+            db.Owners.Add(u);
         }
         else
         {
-            Check(
-                await users.ResetPasswordAsync(
-                    u,
-                    await users.GeneratePasswordResetTokenAsync(u),
-                    pwd
-                )
-            );
-            Check(await users.SetLockoutEndDateAsync(u, null));
+            u.PasswordHash = hasher.HashPassword(u, pwd);
+            u.SecurityStamp = Guid.NewGuid().ToString("N");
+            u.AuthenticatorKey = key;
+            u.AccessFailedCount = 0;
+            u.LockoutEndUtc = null;
         }
-        var roles = scope.ServiceProvider.GetRequiredService<RoleManager<IdentityRole>>();
-        if (!await roles.RoleExistsAsync("Owner"))
-            Check(await roles.CreateAsync(new("Owner")));
-        if (!await users.IsInRoleAsync(u, "Owner"))
-            Check(await users.AddToRoleAsync(u, "Owner"));
-        Check(await users.ResetAuthenticatorKeyAsync(u));
-        Console.WriteLine(
-            "\nEnter this private setup key into your authenticator: "
-                + await users.GetAuthenticatorKeyAsync(u)
-        );
+        Console.WriteLine("\nEnter this private setup key into your authenticator: " + key);
         Console.Write("Verify TOTP: ");
-        if (
-            !await users.VerifyTwoFactorTokenAsync(
-                u,
-                TokenOptions.DefaultAuthenticatorProvider,
-                Console.ReadLine() ?? ""
-            )
-        )
+        if (!Totp.Verify(key, Console.ReadLine() ?? ""))
             throw new InvalidOperationException("Invalid code");
-        Check(await users.SetTwoFactorEnabledAsync(u, true));
-        await tx.CommitAsync();
+        u.TwoFactorEnabled = true;
+        await db.SaveChangesAsync();
         Console.WriteLine("Owner ready.");
+    }
+}
+
+internal static class Totp
+{
+    const string Alphabet = "ABCDEFGHIJKLMNOPQRSTUVWXYZ234567";
+
+    public static string GenerateSecret()
+    {
+        var bytes = RandomNumberGenerator.GetBytes(20);
+        var chars = new char[32];
+        int buffer = 0, bits = 0, index = 0;
+        foreach (var b in bytes)
+        {
+            buffer = (buffer << 8) | b;
+            bits += 8;
+            while (bits >= 5)
+            {
+                chars[index++] = Alphabet[(buffer >> (bits - 5)) & 31];
+                bits -= 5;
+            }
+        }
+        return new string(chars, 0, index);
+    }
+
+    public static bool Verify(string secret, string code)
+    {
+        code = code.Trim();
+        if (code.Length != 6 || !int.TryParse(code, out _))
+            return false;
+        var key = DecodeBase32(secret);
+        if (key.Length == 0)
+            return false;
+        var step = DateTimeOffset.UtcNow.ToUnixTimeSeconds() / 30;
+        for (long offset = -1; offset <= 1; offset++)
+        {
+            var expected = ComputeCode(key, step + offset);
+            if (CryptographicOperations.FixedTimeEquals(
+                System.Text.Encoding.ASCII.GetBytes(expected),
+                System.Text.Encoding.ASCII.GetBytes(code)))
+                return true;
+        }
+        return false;
+    }
+
+    static string ComputeCode(byte[] key, long step)
+    {
+        Span<byte> counter = stackalloc byte[8];
+        System.Buffers.Binary.BinaryPrimitives.WriteInt64BigEndian(counter, step);
+        Span<byte> hash = stackalloc byte[20];
+        HMACSHA1.HashData(key, counter, hash);
+        int offset = hash[^1] & 0x0F;
+        int binary = ((hash[offset] & 0x7F) << 24)
+            | ((hash[offset + 1] & 0xFF) << 16)
+            | ((hash[offset + 2] & 0xFF) << 8)
+            | (hash[offset + 3] & 0xFF);
+        return (binary % 1_000_000).ToString("D6");
+    }
+
+    static byte[] DecodeBase32(string input)
+    {
+        var list = new List<byte>();
+        int buffer = 0, bits = 0;
+        foreach (var ch in input.ToUpperInvariant())
+        {
+            int val = Alphabet.IndexOf(ch);
+            if (val < 0)
+                continue;
+            buffer = (buffer << 5) | val;
+            bits += 5;
+            if (bits >= 8)
+            {
+                list.Add((byte)(buffer >> (bits - 8)));
+                bits -= 8;
+            }
+        }
+        return [.. list];
     }
 }

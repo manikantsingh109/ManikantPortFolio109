@@ -17,26 +17,15 @@ public static class Editorial
 
     public static bool Yes(this JsonObject j, string key) => j[key]?.ToString() == "true";
 
-    public static void Record(this Content c, string status, string actor)
+    public static void ApplyStatus(this Content c, string status)
     {
-        var r = new Revision
-        {
-            Snapshot = c.Draft,
-            Status = status,
-            AuthorId = actor,
-        };
         if (status == "Published")
-        {
             c.Published = c.Draft;
-            r.PublishedUtc = DateTimeOffset.UtcNow;
-        }
-        if (status == "Archived")
+        else if (status == "Archived")
         {
             c.Published = null;
             c.Slug = null;
         }
-        c.Latest = r.Id;
-        c.History.Add(r);
     }
 
     public static JsonObject? ProjectPublic(string kind, JsonObject j)
