@@ -1,5 +1,12 @@
 namespace ManikantPortFolio.Repositories;
 
+public interface IOutboxRepository
+{
+    Task Purge(DateTimeOffset now, CancellationToken token);
+    Task<List<Job>> Due(DateTimeOffset now, CancellationToken token);
+    Task Save(CancellationToken token);
+}
+
 public class OutboxRepository(ApplicationDbContext db) : IOutboxRepository
 {
     public Task Purge(DateTimeOffset now, CancellationToken token) =>

@@ -1,17 +1,30 @@
 namespace ManikantPortFolio.Services;
 
+public interface ISiteService
+{
+    Task<SiteModel> Home();
+    Task<DetailModel?> ProjectDetailAsync(string slug);
+    Task<bool> Ready();
+    Task<JsonObject> Snapshot();
+}
+
 public sealed class ProfileUnavailableException : Exception { }
 
 public class SiteService(
-    IProfileService profile,
-    IProjectService project,
-    IExperienceService experience,
-    ISkillService skills,
     IPublicRepository repository,
     IConfiguration config
 ) : ISiteService
 {
     public Task<bool> Ready() => repository.Ready();
+
+    public async Task<DetailModel?> ProjectDetailAsync(string slug)
+    {
+        var all = Projection.Read<ProjectModel>(
+            (await repository.Published()).Where(c => c.Kind == "projects")
+        );
+        int i = Array.FindIndex(all, p => p.Slug == slug);
+        return i < 0 ? null : new(all[i], all.Length > 1 ? all[(i + 1) % all.Length] : null);
+    }
 
     public async Task<JsonObject> Snapshot() =>
         System
@@ -46,14 +59,16 @@ public class SiteService(
         f["email"] = f.Yes("email") && EmailConfigured(config);
         f["retention"] = Math.Max(1, config.GetValue("Privacy:RetentionDays", 90));
 
-        var profiles = await profile.ListAsync();
+        T[] ReadKind<T>(string kind) => Projection.Read<T>(rows.Where(c => c.Kind == kind));
+
+        var profiles = ReadKind<ProfileModel>("profile");
         if (profiles.Length != 1)
             throw new ProfileUnavailableException();
         return new(
             profiles[0],
-            await project.ListAsync(),
-            await experience.ListAsync(),
-            await skills.ListAsync(),
+            ReadKind<ProjectModel>("projects"),
+            ReadKind<ExperienceModel>("experience"),
+            ReadKind<SkillModel>("skills"),
             Projection.Read<MetricModel>(
                 rows.Where(c =>
                     c.Kind == "metrics"

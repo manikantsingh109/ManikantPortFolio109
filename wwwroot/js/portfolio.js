@@ -1,5 +1,13 @@
 (($) => {
-  const light = () => $("#theme").text($("html").hasClass("light") ? "☾" : "☼");
+  const light = () => {
+    const isLight = $("html").hasClass("light");
+    if ($("#themeIcon").length)
+      $("#themeIcon").attr("class", isLight ? "bi bi-moon-stars" : "bi bi-sun");
+    else $("#theme").text(isLight ? "☾" : "☼");
+  };
+  $("#mainNav a").on("click", () => {
+    bootstrap.Collapse.getInstance(document.getElementById("mainNav"))?.hide();
+  });
   light();
   $("#theme").on("click", () => {
     $("html").toggleClass("light");
@@ -25,7 +33,7 @@
   });
   function filter(category) {
     $(".filters button").each(function () {
-      $(this).attr("aria-pressed", String(this.dataset.filter === category));
+      $(this).toggleClass("active", this.dataset.filter === category).attr("aria-pressed", String(this.dataset.filter === category));
     });
     $("article[data-category]").each(function () {
       this.hidden = category !== "All" && this.dataset.category !== category;
@@ -65,7 +73,7 @@
       $("#response").text(
         JSON.stringify($("#response").data("example"), null, 2),
       );
-      $("#api .console p").text("Demo · Example response");
+      $("#api [role=status]").text("Demo · Example response");
       $("#copy").prop("hidden", false);
       return;
     }
@@ -75,7 +83,7 @@
     $.ajax({ url: "/api/v1/profile", dataType: "json", timeout: 10000 })
       .done((data, _, r) => {
         $("#response").text(JSON.stringify(data, null, 2));
-        $("#api .console p").text(
+        $("#api [role=status]").text(
           r.status + " OK · " + Math.round(performance.now() - start) + " ms",
         );
       })
@@ -83,7 +91,7 @@
         $("#response").text(
           JSON.stringify($("#response").data("example"), null, 2),
         );
-        $("#api .console p").text(
+        $("#api [role=status]").text(
           (r.status || "Offline or timeout") + " · Example response",
         );
       })
@@ -97,7 +105,7 @@
       await navigator.clipboard.writeText($("#response").text());
       $("#copy").text("Copied");
     } catch {
-      $("#api .console p").text("Select the response to copy manually");
+      $("#api [role=status]").text("Select the response to copy manually");
     }
   });
   let last = "",

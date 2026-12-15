@@ -1,8 +1,9 @@
-using System.Net;
-using System.Net.Http.Json;
-using System.Net.Mail;
-
 namespace ManikantPortFolio.Services;
+
+public interface IGeminiService
+{
+    Task<string> Generate(string question, string context, CancellationToken token);
+}
 
 public class GeminiService(HttpClient client, IConfiguration config) : IGeminiService
 {

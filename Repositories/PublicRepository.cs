@@ -1,5 +1,11 @@
 namespace ManikantPortFolio.Repositories;
 
+public interface IPublicRepository
+{
+    Task<List<Content>> Published();
+    Task<bool> Ready();
+}
+
 public class PublicRepository(ApplicationDbContext db) : IPublicRepository
 {
     private Task<List<Content>>? cache;

@@ -1,5 +1,14 @@
 namespace ManikantPortFolio.Services;
 
+public interface IPublicApiService
+{
+    Task<IResult> Profile();
+    Task<IResult> List(string? category, int? page, int? pageSize);
+    Task<IResult> Detail(string slug);
+    Task<IResult> Sitemap();
+    IResult Robots();
+}
+
 public class PublicApiService(ISiteService site, IConfiguration config) : IPublicApiService
 {
     public static IResult Page<T>(IEnumerable<T> all, int? page, int? pageSize)

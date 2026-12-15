@@ -2,6 +2,12 @@ using System.Text.RegularExpressions;
 
 namespace ManikantPortFolio.Services;
 
+public interface IInteractionService
+{
+    Task<IResult> Ask(AskInput input, HttpContext ctx);
+    Task<IResult> Track(ViewInput input);
+}
+
 public class InteractionService(
     ISiteService site,
     IAdminRepository repo,

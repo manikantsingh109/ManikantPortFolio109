@@ -1,5 +1,10 @@
 namespace ManikantPortFolio.Repositories;
 
+public interface IContactRepository : IGenericRepository<Message>
+{
+    Task<Guid> Receive(Message message);
+}
+
 public class ContactRepository(ApplicationDbContext db)
     : GenericRepository<Message>(db),
         IContactRepository

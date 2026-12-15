@@ -1,3 +1,22 @@
 @model ProfileModel
-<section id="about" class="duo"><div><div class="eyebrow">05 / About</div><h2>About me</h2><p>@Model.Bio</p>@Model.Education</div>
-@if(Model.PortraitUrl!=null){<img src="@Model.PortraitUrl" alt="@Model.Name"/>}else{<div class="mono">MS</div>}</section>
+<!-- 7. About Me Section -->
+<section id="about">
+  <span class="section-eyebrow">05 / ABOUT</span>
+  <div class="row align-items-center g-4">
+    <div class="col-lg-7">
+      <h2 class="section-title">About me</h2>
+      <p class="text-muted fs-6 lh-lg mb-3">
+        @Model.Bio
+      </p>
+      <div class="d-inline-flex align-items-center gap-2 px-3 py-2 rounded-3 surface border">
+        <i class="bi bi-mortarboard-fill text-primary"></i>
+        <span class="small fw-semibold">@Model.Education</span>
+      </div>
+    </div>
+    <div class="col-lg-5">
+      <div class="about-ms-box">
+        @if(Model.PortraitUrl!=null){<img src="@Model.PortraitUrl" alt="@Model.Name"/>}else{<span class="about-ms-text">MS</span>}
+      </div>
+    </div>
+  </div>
+</section>

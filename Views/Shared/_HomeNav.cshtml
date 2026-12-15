@@ -1,0 +1,31 @@
+@inject IConfiguration Config
+<!-- 1. Floating Navbar -->
+<div class="container sticky-top">
+  <nav class="navbar navbar-expand-lg modern-navbar">
+    <div class="container-fluid px-1">
+      <a class="brand-logo" href="#">
+        <span class="brand-m">M</span><span class="brand-s">S</span>
+      </a>
+
+      @if(Config.GetValue<bool>("Demo")){<small id="demo">Demo</small>}
+      <button class="navbar-toggler" type="button" aria-label="Menu" aria-controls="mainNav" aria-expanded="false" data-bs-toggle="collapse" data-bs-target="#mainNav">
+        <span class="navbar-toggler-icon"></span>
+      </button>
+
+      <div class="collapse navbar-collapse" id="mainNav">
+        <ul class="navbar-nav ms-auto align-items-lg-center gap-1 gap-lg-2 mt-3 mt-lg-0">
+          <li class="nav-item"><a class="nav-link" href="#work">Work</a></li>
+          <li class="nav-item"><a class="nav-link" href="#experience">Experience</a></li>
+          <li class="nav-item"><a class="nav-link" href="#skills">Skills</a></li>
+          <li class="nav-item"><a class="nav-link" href="#about">About</a></li>
+          <li class="nav-item"><a class="nav-link" href="#contact">Contact</a></li>
+          <li class="nav-item ms-lg-2 mt-2 mt-lg-0">
+            <button class="theme-toggle-btn" id="theme" aria-label="Switch theme" title="Switch Theme">
+              <i class="bi bi-moon-stars" id="themeIcon"></i>
+            </button>
+          </li>
+        </ul>
+      </div>
+    </div>
+  </nav>
+</div>

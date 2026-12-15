@@ -1,5 +1,10 @@
 namespace ManikantPortFolio.Services;
 
+public interface IContactService
+{
+    Task<IResult> Submit(Contact input);
+}
+
 public class ContactService(IContactRepository repository, ISiteService site) : IContactService
 {
     public async Task<IResult> Submit(Contact input)

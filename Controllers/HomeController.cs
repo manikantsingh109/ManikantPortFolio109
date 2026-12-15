@@ -1,5 +1,3 @@
-using System.Diagnostics;
-using ManikantPortFolio.Models;
 using Microsoft.AspNetCore.Mvc;
 
 namespace ManikantPortFolio.Controllers
@@ -17,6 +15,12 @@ namespace ManikantPortFolio.Controllers
         }
 
         public async Task<IActionResult> Index() => View(await _site.Home());
+
+        [HttpGet("/about")]
+        public IActionResult About() => Redirect("/#about");
+
+        [HttpGet("/experience")]
+        public IActionResult Experience() => Redirect("/#experience");
 
         [HttpGet("/privacy")]
         [HttpGet("/Home/Privacy")]
@@ -51,17 +55,6 @@ namespace ManikantPortFolio.Controllers
                 return NotFound();
             Response.StatusCode = 404;
             return View("Missing");
-        }
-
-        [ResponseCache(Duration = 0, Location = ResponseCacheLocation.None, NoStore = true)]
-        public IActionResult Error()
-        {
-            return View(
-                new ErrorViewModel
-                {
-                    RequestId = Activity.Current?.Id ?? HttpContext.TraceIdentifier,
-                }
-            );
         }
     }
 }

@@ -1,5 +1,14 @@
 namespace ManikantPortFolio.Repositories;
 
+public interface IGenericRepository<T>
+    where T : Row
+{
+    ValueTask<T?> FindAsync(Guid id);
+    void Add(T item);
+    void Remove(T item);
+    Task CommitAsync();
+}
+
 public class GenericRepository<T>(ApplicationDbContext context) : IGenericRepository<T>
     where T : Row
 {

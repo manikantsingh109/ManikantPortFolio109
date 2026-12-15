@@ -1,5 +1,10 @@
 namespace ManikantPortFolio.Services;
 
+public interface IOutboxService
+{
+    Task Tick(CancellationToken token);
+}
+
 public class OutboxService(IOutboxRepository repo, ISiteService site, IEmailService sender,
     IConfiguration config, ILogger<OutboxService> logger)
     : IOutboxService

@@ -17,14 +17,6 @@ public static class DependencyInjection
         );
         services.AddScoped(typeof(IGenericRepository<>), typeof(GenericRepository<>));
         services.AddScoped<ISeedRepository, SeedRepository>();
-        services.AddScoped<IProfileRepository, ProfileRepository>();
-        services.AddScoped<IProfileService, ProfileService>();
-        services.AddScoped<IProjectRepository, ProjectRepository>();
-        services.AddScoped<IProjectService, ProjectService>();
-        services.AddScoped<IExperienceRepository, ExperienceRepository>();
-        services.AddScoped<IExperienceService, ExperienceService>();
-        services.AddScoped<ISkillRepository, SkillRepository>();
-        services.AddScoped<ISkillService, SkillService>();
         if (config.GetValue<bool>("Demo"))
             services.AddScoped<IPublicRepository, DemoRepository>();
         else

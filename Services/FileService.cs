@@ -4,6 +4,13 @@ using SkiaSharp;
 
 namespace ManikantPortFolio.Services;
 
+public interface IFileService
+{
+    Task<IResult> Upload(HttpContext ctx);
+    Task<IResult> Approve(Guid id, HttpContext ctx);
+    Task<IResult> Serve(Guid? id);
+}
+
 public class FileService(
     IGenericRepository<Asset> assets,
     IAdminRepository repo,
