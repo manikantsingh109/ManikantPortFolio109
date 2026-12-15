@@ -1,6 +1,5 @@
 @model SiteModel
 @{
-ViewData["HomeDesign"]=true;
 var p=Model.Profile;
 ViewData["Title"]=p.Headline;ViewData["Name"]=p.Name;ViewData["Description"]=p.Summary;ViewData["Motion"]=Model.Features.Motion;
 ViewData["Person"]=JsonSerializer.Serialize(new Dictionary<string,string>{{"@context","https://schema.org"},{"@type","Person"},{"name",p.Name},{"jobTitle",p.Headline}});
@@ -8,39 +7,34 @@ ViewData["Person"]=JsonSerializer.Serialize(new Dictionary<string,string>{{"@con
 <partial name="_Hero" model="p"/>
 <partial name="~/Views/Project/_Work.cshtml" model="Model.Projects"/>
 @if(Model.Metrics.Length > 0){
-    <div class="feature-strip row g-3 mx-0">
+<section class="container pb-5">
+  <div class="metrics-strip row g-3 mx-0">
     @foreach(var metric in Model.Metrics){
-        <div class="col-sm-6 col-lg">
-            <strong><span class="counter">@metric.Value</span> @metric.Label</strong>
-            <div class="small text-muted">@metric.Context</div>
-        </div>
+      <div class="col-sm-6 col-lg">
+        <div class="metric-val counter">@metric.Value</div>
+        <div class="fw-semibold small">@metric.Label</div>
+        <div class="small text-muted-custom">@metric.Context</div>
+      </div>
     }
-    </div>
-}
-<hr class="section-divider">
-<partial name="~/Views/Experience/_Timeline.cshtml" model="Model.Experience"/>
-<hr class="section-divider">
-<!-- 5. Skills Section -->
-<section id="skills">
-  <span class="section-eyebrow">03 / EXPERTISE</span>
-  <h2 class="section-title">Skills</h2>
-
-  <div class="mt-4">
-@foreach(var group in Model.Skills){
-<div class="skill-row row align-items-center">
-  <div class="col-md-3 mb-2 mb-md-0">
-    <span class="skill-category"><i class="bi bi-arrow-right-short fs-5"></i> @group.Group</span>
   </div>
-  <div class="col-md-9">
-    @foreach(var label in group.Labels){<span class="skill-badge">@label</span>}
-  </div>
-</div>
-}
-</div>
 </section>
-<hr class="section-divider">
+}
+<partial name="~/Views/Experience/_Timeline.cshtml" model="Model.Experience"/>
+<section id="skills" class="container section-block">
+  <h2 class="section-heading mb-4">Technical stack</h2>
+  <div class="skill-list">
+    @foreach(var group in Model.Skills){
+      <div class="skill-row row align-items-center g-2">
+        <div class="col-md-3">
+          <span class="skill-category">@group.Group</span>
+        </div>
+        <div class="col-md-9">
+          @foreach(var label in group.Labels){<span class="skill-badge">@label</span>}
+        </div>
+      </div>
+    }
+  </div>
+</section>
 <partial name="_Explorer" model="Model"/>
-<hr class="section-divider">
 <partial name="~/Views/About/_Bio.cshtml" model="p"/>
-<hr class="section-divider">
 <partial name="~/Views/Contact/_Form.cshtml" model="p"/>

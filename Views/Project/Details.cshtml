@@ -1,9 +1,64 @@
 @model DetailModel
-@{var x=Model.Project;ViewData["Title"]=x.Title;ViewData["Description"]=x.Problem;}
-<section class="detail"><a href="/#work">← Back to work</a>
-<h1>@x.Title</h1><small>@x.Category</small><p>@x.Problem</p>
-<h3>My contribution</h3><p>@x.Contribution</p><div class="row">@foreach(var t in x.Tags){<code>@t</code>}</div>
-<h3>Workflow</h3><p class="workflow">@x.Workflow</p>
-@if(x.Slug=="gemini-ocr"){<div class="console pad">Illustrative demo • synthetic data<br/>Fictional memo → OCR → “Design review at noon”</div>}
-<h3>Outcome</h3><p>@x.Outcome</p>
-@if(Model.Next!=null){<a href="/projects/@Model.Next.Slug">Next project → @Model.Next.Title</a>}</section>
+@{
+  var x=Model.Project;
+  ViewData["Title"]=x.Title;
+  ViewData["Description"]=x.Problem;
+}
+<section class="container page-narrow">
+  <a href="/#work" class="back-link"><i class="bi bi-arrow-left"></i> All work</a>
+
+  <div class="mt-4" data-domain="@x.Category.ToLowerInvariant()">
+    <span class="project-cat font-mono small">@x.Category</span>
+    <h1 class="page-heading mt-2 mb-3">@x.Title</h1>
+    <p class="lead-copy mb-3">@x.Problem</p>
+    <div>
+      @foreach(var t in x.Tags){<span class="tech-pill">@t</span>}
+    </div>
+  </div>
+
+  @if(x.CoverUrl!=null){
+    <div class="project-cover rounded-3 border mt-4">
+      <img src="@x.CoverUrl" alt="@x.Title"/>
+    </div>
+  }
+
+  <div class="case-section">
+    <h2 class="case-label">My contribution</h2>
+    <p class="body-copy mb-0">@x.Contribution</p>
+  </div>
+
+  <div class="case-section">
+    <h2 class="case-label">System workflow</h2>
+    <div class="workflow-box">@x.Workflow</div>
+    @if(x.Slug=="gemini-ocr"){
+      <div class="font-mono small text-muted-custom mt-2">Illustrative demo · synthetic data: Fictional memo → OCR → “Design review at noon”</div>
+    }
+  </div>
+
+  <div class="case-section">
+    <h2 class="case-label">Outcome</h2>
+    <p class="body-copy mb-0">@x.Outcome</p>
+  </div>
+
+  <div class="case-section">
+    <div class="contact-panel d-flex flex-column flex-sm-row justify-content-between align-items-sm-center gap-3">
+      <div>
+        <div class="fw-bold">Interested in a similar system?</div>
+        <div class="small text-muted-custom">Available for .NET backend architecture, SQL tuning, and full-stack roles.</div>
+      </div>
+      <a href="/#contact" class="btn btn-solid btn-sm flex-shrink-0">Get in touch</a>
+    </div>
+  </div>
+
+  @if(Model.Next!=null){
+    <div class="case-section">
+      <a href="/projects/@Model.Next.Slug" class="next-project-link">
+        <div>
+          <div class="case-label mb-1">Next case study</div>
+          <div class="fw-bold">@Model.Next.Title</div>
+        </div>
+        <i class="bi bi-arrow-right fs-5"></i>
+      </a>
+    </div>
+  }
+</section>

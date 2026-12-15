@@ -2,12 +2,30 @@
   const light = () => {
     const isLight = $("html").hasClass("light");
     if ($("#themeIcon").length)
-      $("#themeIcon").attr("class", isLight ? "bi bi-moon-stars" : "bi bi-sun");
+      $("#themeIcon").attr("class", isLight ? "bi bi-moon" : "bi bi-sun");
     else $("#theme").text(isLight ? "☾" : "☼");
   };
   $("#mainNav a").on("click", () => {
     bootstrap.Collapse.getInstance(document.getElementById("mainNav"))?.hide();
   });
+  const spyTargets = ["#work", "#experience", "#skills", "#about", "#contact"]
+    .map((id) => document.querySelector(id))
+    .filter(Boolean);
+  if (spyTargets.length && "IntersectionObserver" in window) {
+    const spy = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries) {
+          if (!entry.isIntersecting) continue;
+          const href = "/#" + entry.target.id;
+          $("#mainNav .nav-link").each(function () {
+            $(this).toggleClass("active", this.getAttribute("href") === href);
+          });
+        }
+      },
+      { rootMargin: "-30% 0px -55% 0px" },
+    );
+    spyTargets.forEach((el) => spy.observe(el));
+  }
   light();
   $("#theme").on("click", () => {
     $("html").toggleClass("light");
@@ -138,8 +156,9 @@
     fieldset.prop("disabled", true);
     status.text("Sending…");
     post("contact", { ...data, requestId: id })
-      .done(() => {
-        status.text("Thanks, your message was received");
+      .done((r) => {
+        const ref = r?.reference ? " (Ref: " + String(r.reference).slice(0, 8).toUpperCase() + ")" : "";
+        status.text("Thanks, your message was received" + ref);
         this.reset();
         last = "";
       })
@@ -181,28 +200,14 @@
       .always(() => btn.prop("disabled", false));
   });
   if (
+    document.body.dataset.motion === "yes" &&
     !matchMedia("(prefers-reduced-motion: reduce)").matches &&
     !navigator.connection?.saveData &&
-    $(".hero").length
+    $(".counter").length
   ) {
     const script = document.createElement("script");
     script.src = "/lib/gsap/gsap.min.js";
     script.onload = () => {
-      const observer = new IntersectionObserver((entries) =>
-        entries.forEach((x) => {
-          if (!x.isIntersecting) return;
-          observer.unobserve(x.target);
-          gsap.from(x.target, {
-            y: 16,
-            opacity: 0.2,
-            duration: 0.32,
-            ease: "power2.out",
-          });
-        }),
-      );
-      document
-        .querySelectorAll(".cards article, .line, .mono")
-        .forEach((x) => observer.observe(x));
       $(".counter").each(function () {
         let label = this.textContent,
           match = label.match(/[\d,]+/);
@@ -220,46 +225,12 @@
           onComplete: () => (this.textContent = label),
         });
       });
-      if (document.body.dataset.motion === "yes") {
-        const panel = document.querySelector(".hero .console");
-        panel.onpointermove = (e) => {
-          if (e.pointerType === "mouse") {
-            const r = panel.getBoundingClientRect();
-            gsap.to(panel, {
-              rotationY: ((e.clientX - r.left) / r.width - 0.5) * 10,
-              rotationX: (0.5 - (e.clientY - r.top) / r.height) * 10,
-              transformPerspective: 900,
-              overwrite: true,
-              duration: 0.25,
-            });
-          }
-        };
-        panel.onpointerleave = () =>
-          gsap.to(panel, { rotationY: 0, rotationX: 0, duration: 0.25 });
-      }
       window.addEventListener(
         "pagehide",
-        () => {
-          observer.disconnect();
-          gsap.globalTimeline.clear();
-        },
+        () => gsap.globalTimeline.clear(),
         { once: true },
       );
     };
-    if (
-      document.body.dataset.motion === "yes" ||
-      $(".counter").length ||
-      !("IntersectionObserver" in window)
-    )
-      document.head.append(script);
-    else {
-      const work = new IntersectionObserver((entries) => {
-        if (entries.some((e) => e.isIntersecting)) {
-          work.disconnect();
-          document.head.append(script);
-        }
-      });
-      work.observe(document.querySelector(".cards"));
-    }
+    document.head.append(script);
   }
 })(jQuery);

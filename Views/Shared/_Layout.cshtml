@@ -1,6 +1,5 @@
 @inject IConfiguration Config
 @{
- bool home=ViewData["HomeDesign"] is true;
  bool admin=ViewData["Admin"] is true;
  string name=ViewData["Name"]?.ToString()??"Manikant Singh";
  string title=$"{ViewData["Title"]} | {name}";
@@ -12,6 +11,7 @@
 <html lang="en"><head>
 <meta charset="utf-8"/><meta name="viewport" content="width=device-width, initial-scale=1.0"/>
 <title>@title</title>
+<link rel="icon" type="image/svg+xml" href="~/images/favicon.svg"/>
 @if(admin||Context.Response.StatusCode>=400){<meta name="robots" content="noindex"/>}
 else{
 <meta name="description" content="@description"/><link rel="canonical" href="@canonical"/>
@@ -20,28 +20,26 @@ else{
 @if(ViewData["Person"] is string person){<script type="application/ld+json">@Html.Raw(person)</script>}
 }
 <script src="~/js/theme.js" asp-append-version="true"></script>
-@if(home){
 <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css"/>
+@if(admin){
+<link rel="stylesheet" href="~/css/portfolio.css" asp-append-version="true"/>
+}else{
 <link rel="stylesheet" href="~/lib/bootstrap-icons/bootstrap-icons.min.css"/>
 <link rel="stylesheet" href="~/css/home.css" asp-append-version="true"/>
-}else{
-@if(admin){<link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css"/>}
-else{<link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap-reboot.min.css"/>}
-<link rel="stylesheet" href="~/css/portfolio.css" asp-append-version="true"/>
 }
 </head>
 <body data-motion="@(ViewData["Motion"] is true?"yes":"no")">
-@if(home){
-<a class="visually-hidden-focusable" href="#main">Skip to content</a>
-<partial name="_HomeNav"/>
-<main class="container" id="main">@RenderBody()</main>
-<partial name="_HomeFooter"/>
-<script defer src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
-}else{
+@if(admin){
 <a class="skip" href="#main">Skip to content</a>
 <partial name="_Header"/>
 <main role="main" class="wrap" id="main">@RenderBody()</main>
 <partial name="_Footer"/>
+}else{
+<a class="visually-hidden-focusable skip-link" href="#main">Skip to content</a>
+<partial name="_HomeNav"/>
+<main class="site-main" id="main">@RenderBody()</main>
+<partial name="_HomeFooter"/>
+<script defer src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
 }
 <partial name="_Scripts"/>
 @await RenderSectionAsync("Scripts",required:false)

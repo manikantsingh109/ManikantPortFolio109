@@ -1,21 +1,25 @@
 @model ProfileModel
-<!-- 7. About Me Section -->
-<section id="about">
-  <span class="section-eyebrow">05 / ABOUT</span>
-  <div class="row align-items-center g-4">
+@{
+  var portrait = Model.PortraitUrl ?? "/images/portrait.jpg";
+}
+<section id="about" class="container section-block">
+  <div class="row align-items-center g-5">
     <div class="col-lg-7">
-      <h2 class="section-title">About me</h2>
-      <p class="text-muted fs-6 lh-lg mb-3">
-        @Model.Bio
-      </p>
-      <div class="d-inline-flex align-items-center gap-2 px-3 py-2 rounded-3 surface border">
-        <i class="bi bi-mortarboard-fill text-primary"></i>
-        <span class="small fw-semibold">@Model.Education</span>
+      <h2 class="section-heading mb-3">About</h2>
+      <p class="body-copy mb-4">@Model.Bio</p>
+      <div class="about-details">
+        <div class="mb-2"><span class="spec-label me-2">Location</span> <span class="small fw-semibold">@Model.Location</span></div>
+        <div class="mb-3"><span class="spec-label me-2">Education</span> <span class="small fw-semibold">@Model.Education</span></div>
+        <div class="d-flex flex-wrap gap-3 pt-1">
+          <a href="@Model.Links.Linkedin" class="inline-link">LinkedIn ↗</a>
+          @if(Model.Links.Github!=null){<a href="@Model.Links.Github" class="inline-link">GitHub ↗</a>}
+          @if(Model.ResumeUrl!=null){<a href="@Model.ResumeUrl" class="inline-link">Resume PDF</a>}
+        </div>
       </div>
     </div>
     <div class="col-lg-5">
-      <div class="about-ms-box">
-        @if(Model.PortraitUrl!=null){<img src="@Model.PortraitUrl" alt="@Model.Name"/>}else{<span class="about-ms-text">MS</span>}
+      <div class="about-portrait">
+        <img src="@portrait" alt="@Model.Name"/>
       </div>
     </div>
   </div>

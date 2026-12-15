@@ -1,3 +1,11 @@
 @model FeatureOptions
 @{ViewData["Title"]="Privacy";ViewData["Description"]="How contact messages, notifications and optional integrations are handled.";}
-<section class="detail"><h1>Privacy</h1><p>Your name, email, subject and message are stored in a private inbox for @Model.Retention days to respond to enquiries. Email notifications are @(Model.Email?"enabled through the owner's mail provider":"off").</p><p>Optional questions @(Model.Ai?"go to Google Gemini with published excerpts and are not stored by this site":"are disabled"). Avoid sensitive details. Theme and filter preferences stay in your browser. Owner sign-in uses essential cookies.</p><a href="/#contact">Request deletion</a></section>
+<section class="container page-narrow">
+  <a href="/" class="back-link"><i class="bi bi-arrow-left"></i> Back to home</a>
+  <h1 class="page-heading mt-3">Privacy</h1>
+  <p class="lead-copy mt-3">Your name, email, subject and message are stored in a private inbox for @Model.Retention days solely to respond to enquiries. Email notifications are @(Model.Email?"enabled through the owner's mail provider":"off").</p>
+  <p class="body-copy">Optional questions @(Model.Ai?"go to Google Gemini with published excerpts and are not stored by this site":"are disabled"). Please avoid sharing sensitive personal details. Theme and filter preferences remain in your browser. Owner sign-in uses essential cookies only.</p>
+  <div class="mt-4">
+    <a href="/#contact" class="btn btn-outline-clean">Request message deletion</a>
+  </div>
+</section>

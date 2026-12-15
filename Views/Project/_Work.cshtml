@@ -1,42 +1,46 @@
 @model ProjectModel[]
-@{
-    string[] colors = ["teal","purple","emerald","amber","blue","pink"];
-    string[] icons = ["shield-check","plus-square","bar-chart-line","ui-checks-grid","book","stars"];
-    string[] accents = ["info","primary","success","warning","info",""];
-}
-<!-- 3. Selected Work Section -->
-<section id="work" class="pt-4">
-  <span class="section-eyebrow">01 / PORTFOLIO</span>
-  <h2 class="section-title">Selected work</h2>
+<section id="work" class="container section-block">
+  <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-end gap-3 mb-4">
+    <div>
+      <h2 class="section-heading">Selected work</h2>
+      <p class="section-sub">Production web systems, reporting pipelines, and API integrations.</p>
+    </div>
+    <div class="filters d-flex flex-wrap gap-2" role="group" aria-label="Filter by domain">
+      @foreach(var category in Model.Select(x=>x.Category).Prepend("All").Distinct()){
+        var count = category == "All" ? Model.Length : Model.Count(x => x.Category == category);
+        <button class="filter-btn" data-filter="@category" aria-pressed="@(category=="All"?"true":"false")">@category <span class="filter-count">(@count)</span></button>
+      }
+    </div>
+  </div>
 
-<div class="filters d-flex flex-wrap gap-2 mb-4" role="group" aria-label="Filter by domain">
-    @foreach(var category in Model.Select(x=>x.Category).Prepend("All").Distinct()){
-        <button class="filter-btn" data-filter="@category" aria-pressed="@(category=="All"?"true":"false")">@category</button>
-    }
-</div>
-<div class="row g-4 cards">
-@for(int i=0;i<Model.Length;i++){
-    var x=Model[i];
-    int n=i%icons.Length;
-    <article class="col-md-6 col-lg-4 project-item" data-category="@x.Category">
-        <div class="project-card">
-            <div class="project-banner banner-@colors[n]">
-                @if(x.CoverUrl!=null){<img src="@x.CoverUrl" loading="lazy" alt=""/>}
-                else{
-                    <div class="banner-icon-box text-@accents[n]"><i class="bi bi-@icons[n]"></i></div>
-                }
+  <div class="row g-4 cards">
+    @for(int i=0;i<Model.Length;i++){
+      var x=Model[i];
+      <article class="col-md-6 col-lg-4 project-item" data-category="@x.Category">
+        <div class="project-card" data-domain="@x.Category.ToLowerInvariant()">
+          @if(x.CoverUrl!=null){
+            <div class="project-cover">
+              <img src="@x.CoverUrl" loading="lazy" alt="@x.Title"/>
             </div>
-            <div class="project-body">
-                <div class="project-cat">@x.Category</div>
-                <h3 class="project-title">@x.Title</h3>
-                <p class="project-desc">@x.Contribution</p>
-                <div class="mb-2">
-                    @foreach(var tag in x.Tags.Take(3)){<span class="tech-pill">@tag</span>}
-                </div>
-                <a href="/projects/@x.Slug" class="case-study-link">Case study <i class="bi bi-arrow-up-right"></i></a>
+          }
+          <div class="project-body">
+            <div class="project-meta">
+              <span class="project-index">@((i + 1).ToString("D2"))</span>
+              <span class="project-cat">@x.Category</span>
             </div>
+            <h3 class="project-title">@x.Title</h3>
+            <p class="project-desc">@x.Contribution</p>
+            <div class="mb-3">
+              @foreach(var tag in x.Tags.Take(3)){<span class="tech-pill">@tag</span>}
+              @if(x.Tags.Length > 3){<span class="tech-pill tech-more">+@(x.Tags.Length - 3)</span>}
+            </div>
+            <a href="/projects/@x.Slug" class="case-study-link">
+              <span>Read case study</span>
+              <i class="bi bi-arrow-right"></i>
+            </a>
+          </div>
         </div>
-    </article>
-}
-</div>
+      </article>
+    }
+  </div>
 </section>

@@ -1,21 +1,21 @@
 :root {
-  --bg: #090f20;
-  --panel: #121d34;
-  --ink: #e7edf8;
-  --dim: #b6c3da;
-  --hi: #65e5f5;
-  --purple: #b49afa;
-  --line: #263650;
+  --bg: #0b0c10;
+  --panel: #13151c;
+  --ink: #f4f4f6;
+  --dim: #a8b0c2;
+  --hi: #3b82f6;
+  --purple: #818cf8;
+  --line: #252936;
   color-scheme: dark;
 }
 .light {
-  --bg: #f8fafc;
-  --panel: white;
-  --ink: #14213d;
-  --dim: #475773;
-  --hi: #1649ac;
-  --purple: #6944bc;
-  --line: #d5dfed;
+  --bg: #fbfaf7;
+  --panel: #ffffff;
+  --ink: #18181b;
+  --dim: #52525b;
+  --hi: #1d4ed8;
+  --purple: #4338ca;
+  --line: #e4e1d8;
   color-scheme: light;
 }
 body {
@@ -110,8 +110,8 @@ button:hover,
 }
 .primary,
 [aria-pressed="true"] {
-  background: #65e5f5;
-  color: #071325;
+  background: var(--hi);
+  color: #ffffff;
   font-weight: 700;
   border-color: transparent;
 }
@@ -471,8 +471,8 @@ a:hover,
   color: var(--hi);
 }
 .primary:hover {
-  color: #071325;
-  background: #8febf7;
+  color: #ffffff;
+  opacity: 0.9;
 }
 .row {
   margin: 0;

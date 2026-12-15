@@ -1,24 +1,20 @@
 @model ExperienceModel[]
-<!-- 4. Experience Section -->
-<section id="experience">
-  <span class="section-eyebrow">02 / EXPERIENCE</span>
-  <h2 class="section-title">Building .NET applications since March 2023</h2>
-
-  <div class="timeline-wrapper mt-4">
-@foreach(var x in Model){
-<div class="timeline-item">
-  <span class="timeline-dot"></span>
-  <div class="row align-items-baseline">
-    <div class="col-md-3 mb-2 mb-md-0">
-      <span class="timeline-date">@x.Dates.ToUpperInvariant()</span>
-    </div>
-    <div class="col-md-9">
-      <h4 class="fw-bold mb-1 fs-5">@x.Role</h4>
-      <div class="text-primary fw-semibold small mb-2">@x.Employer</div>
-      <p class="text-muted mb-0">@x.Summary</p>
-    </div>
+<section id="experience" class="container section-block">
+  <h2 class="section-heading mb-4">Experience</h2>
+  <div class="exp-list">
+    @foreach(var x in Model){
+      <div class="exp-item">
+        <div class="row align-items-baseline g-2">
+          <div class="col-md-3">
+            <span class="exp-date">@x.Dates</span>
+          </div>
+          <div class="col-md-9">
+            <h3 class="exp-role">@x.Role</h3>
+            <div class="exp-employer">@x.Employer</div>
+            <p class="text-muted-custom mb-0">@x.Summary</p>
+          </div>
+        </div>
+      </div>
+    }
   </div>
-</div>
-
-}
-</div></section>
+</section>

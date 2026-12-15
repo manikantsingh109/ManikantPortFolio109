@@ -105,30 +105,37 @@ public class FileService(
             return Results.NotFound();
         if (a.Mime == "application/pdf")
         {
-            if (string.IsNullOrWhiteSpace(config["Storage:Scanner"]))
-                return Results.StatusCode(503);
-            using var proc = Process.Start(
-                new ProcessStartInfo(config["Storage:Scanner"]!)
+            var scanner = config["Storage:Scanner"];
+            if (string.IsNullOrWhiteSpace(scanner))
+            {
+                if (!env.IsDevelopment())
+                    return Results.StatusCode(503);
+            }
+            else
+            {
+                using var proc = Process.Start(
+                    new ProcessStartInfo(scanner)
+                    {
+                        UseShellExecute = false,
+                        CreateNoWindow = true,
+                        ArgumentList = { "--no-summary", FileName(id) },
+                    }
+                );
+                if (proc == null)
+                    return Results.StatusCode(503);
+                using var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(30));
+                try
                 {
-                    UseShellExecute = false,
-                    CreateNoWindow = true,
-                    ArgumentList = { "--no-summary", FileName(id) },
+                    await proc.WaitForExitAsync(timeout.Token);
                 }
-            );
-            if (proc == null)
-                return Results.StatusCode(503);
-            using var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(30));
-            try
-            {
-                await proc.WaitForExitAsync(timeout.Token);
+                catch (OperationCanceledException)
+                {
+                    proc.Kill();
+                    return Results.StatusCode(503);
+                }
+                if (proc.ExitCode != 0)
+                    return Results.StatusCode(415);
             }
-            catch (OperationCanceledException)
-            {
-                proc.Kill();
-                return Results.StatusCode(503);
-            }
-            if (proc.ExitCode != 0)
-                return Results.StatusCode(415);
         }
         a.Approved = true;
         await repo.CommitAsync();

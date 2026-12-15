@@ -1,30 +1,43 @@
 @model SiteModel
-<!-- 6. Interactive API Explorer -->
-<section id="api-explorer">
-  <span class="section-eyebrow">04 / INTERACTIVE</span>
-  <h2 class="section-title">API explorer</h2>
-
-  <div class="row">
-    <div class="col-lg-6">
-      <div id="api" class="api-explorer-card console">
+<section id="api-explorer" class="container section-block">
+  <div class="row g-4 align-items-start">
+    <div class="@(Model.Features.Ai ? "col-lg-6" : "col-lg-8")">
+      <h2 class="section-heading">Public API</h2>
+      <p class="section-sub mb-3">Read-only JSON profile served directly from the portfolio backend.</p>
+      <div id="api" class="endpoint-card">
         <div class="d-flex align-items-center justify-content-between flex-wrap gap-2 mb-3">
           <div class="font-mono small">
-            <span class="badge bg-success-subtle text-success me-2">GET</span>
-            <span class="fw-semibold">/api/v1/profile</span>
+            <span class="method-badge me-2">GET</span>
+            <span>/api/v1/profile</span>
           </div>
-          <p role="status" class="mb-0 small font-mono text-muted">Ready</p>
+          <p role="status" class="mb-0 small font-mono text-muted-custom">Ready</p>
         </div>
-        <button class="btn btn-primary-glow btn-sm px-3 py-2" id="run">
-          <i class="bi bi-play-fill me-1"></i> Run API
-        </button>
-
-        <button class="btn btn-outline-modern" id="copy" hidden>Copy</button>
-
+        <div class="d-flex gap-2">
+          <button class="btn btn-solid btn-sm" id="run">Fetch response</button>
+          <button class="btn btn-outline-clean btn-sm" id="copy" hidden>Copy</button>
+        </div>
         <pre class="api-response-box mb-0" id="response" data-example="@JsonSerializer.Serialize(Model.Profile,JsonSerializerOptions.Web)"></pre>
       </div>
     </div>
-    @if(Model.Features.Ai){<form class="col-lg-6" id="ask"><h3>Ask Manikant</h3>
-@foreach(var q in new[]{"What did Manikant build for hospitals?","How has he used SQL Server?","Which projects use AI?"}){<button type="button" class="btn question">@q</button>}
-<label>Questions go to Google Gemini. Avoid personal data.<textarea class="form-control modern-input" name="question" maxlength="400" required></textarea></label><button class="btn btn-primary-glow">Ask</button><p role="status"></p><div id="answers"></div></form>}
+    @if(Model.Features.Ai){
+      <form class="col-lg-6" id="ask">
+        <h2 class="section-heading">Ask about my work</h2>
+        <p class="section-sub mb-3">Questions are sent to Google Gemini using published excerpts only.</p>
+        <div class="endpoint-card">
+          <div class="d-flex flex-column align-items-start gap-1 mb-3">
+            @foreach(var q in new[]{"What did Manikant build for hospitals?","How has he used SQL Server?","Which projects use AI?"}){
+              <button type="button" class="btn btn-link text-decoration-none question">@q</button>
+            }
+          </div>
+          <label class="w-100 mb-2">
+            <span class="form-label d-block">Question</span>
+            <textarea class="form-control modern-input" name="question" maxlength="400" rows="2" placeholder="Ask a question..." required></textarea>
+          </label>
+          <button class="btn btn-solid btn-sm">Ask</button>
+          <p role="status" class="small mt-2 mb-0 text-muted-custom"></p>
+          <div id="answers" class="mt-2 small"></div>
+        </div>
+      </form>
+    }
   </div>
 </section>

@@ -1,73 +1,50 @@
 @model ProfileModel
-<!-- 2. Hero Section -->
-<section class="hero-section hero">
+@{
+  var portrait = Model.PortraitUrl ?? "/images/portrait.jpg";
+}
+<section class="container hero-section hero">
   <div class="row align-items-center g-5">
-    <!-- Left Intro -->
-    <div class="col-lg-6">
-      <div class="location-badge">
-        <span class="pulse-dot"></span> @Model.Location.ToUpperInvariant()
+    <div class="col-lg-7">
+      <div class="hero-meta d-flex align-items-center gap-3">
+        <img src="@portrait" alt="@Model.Name" class="hero-avatar"/>
+        <span class="location-tag">@Model.Location</span>
       </div>
       <h1 class="hero-name">@Model.Name</h1>
       <h2 class="hero-role">@Model.Headline</h2>
-      <p class="hero-desc">
-        @Model.Summary
-      </p>
-      <div class="d-flex flex-wrap gap-3">
-        <a href="#work" class="btn btn-primary-glow">
-          View my work <i class="bi bi-arrow-down-short ms-1"></i>
-        </a>
-        <a href="#contact" class="btn btn-outline-modern">
-          Get in touch <i class="bi bi-arrow-up-right ms-1"></i>
-        </a>
-        @if(Model.ResumeUrl!=null){<a class="btn btn-outline-modern" href="@Model.ResumeUrl">Download CV</a>}
+      <p class="hero-desc">@Model.Summary</p>
+      <div class="d-flex flex-wrap align-items-center gap-3">
+        <a href="#work" class="btn btn-solid">View work</a>
+        <a href="#contact" class="btn btn-outline-clean">Get in touch</a>
+        @if(Model.ResumeUrl!=null){<a class="btn btn-outline-clean" href="@Model.ResumeUrl">Download CV</a>}
+      </div>
+      <div class="d-flex flex-wrap gap-4 mt-4">
+        <a href="@Model.Links.Linkedin" class="inline-link">LinkedIn ↗</a>
+        @if(Model.Links.Github!=null){<a href="@Model.Links.Github" class="inline-link">GitHub ↗</a>}
       </div>
     </div>
 
-    <!-- Right JSON Profile Preview -->
-    <div class="col-lg-6">
-      <div class="code-window console">
-        <div class="code-window-header">
-          <span class="text-muted"><span class="badge bg-primary-subtle text-primary me-2">GET</span>/api/v1/profile</span>
-          <a id="hero-run" href="#api-explorer" class="text-decoration-none fw-semibold text-primary">Run API &rarr;</a>
+    <div class="col-lg-5">
+      <div class="spec-card">
+        <div class="spec-row">
+          <span class="spec-label">Primary Stack</span>
+          <span class="spec-val">C#, ASP.NET Core, MVC &amp; REST APIs</span>
         </div>
-        <div class="code-window-body">
-          <div><span class="line-num">01</span>{</div>
-          <div><span class="line-num">02</span>  <span class="json-key">"name"</span>: <span class="json-str">"@Model.Name"</span>,</div>
-          <div><span class="line-num">03</span>  <span class="json-key">"headline"</span>: <span class="json-str">"@Model.Headline"</span>,</div>
-          <div><span class="line-num">04</span>  <span class="json-key">"location"</span>: <span class="json-str">"@Model.Location"</span>,</div>
-          <div><span class="line-num">05</span>  <span class="json-key">"links"</span>: {</div>
-          <div><span class="line-num">06</span>    <span class="json-key">"linkedin"</span>: <a href="@Model.Links.Linkedin" class="json-str text-decoration-underline">"View profile ↗"</a></div>
-          <div><span class="line-num">07</span>  }</div>
-          <div><span class="line-num">08</span>}</div>
+        <div class="spec-row">
+          <span class="spec-label">Data &amp; Performance</span>
+          <span class="spec-val">SQL Server, T-SQL &amp; Query Tuning</span>
         </div>
-        <div class="code-window-footer">
-          <span><i class="bi bi-circle-fill text-primary me-1"></i> Profile preview</span>
-          <span>JSON</span>
+        <div class="spec-row">
+          <span class="spec-label">Domain Experience</span>
+          <span class="spec-val">Healthcare, Education &amp; Public Portals</span>
         </div>
-      </div>
-    </div>
-  </div>
-
-  <!-- Core Highlights Strip -->
-  <div class="feature-strip">
-    <div class="row g-2">
-      <div class="col-md-4">
-        <a href="#skills" class="feature-item">
-          <span><i class="bi bi-code-slash text-primary me-2"></i> API development</span>
-          <i class="bi bi-arrow-up-right text-muted"></i>
-        </a>
-      </div>
-      <div class="col-md-4 border-start-md">
-        <a href="#skills" class="feature-item">
-          <span><i class="bi bi-database-check text-primary me-2"></i> SQL optimisation</span>
-          <i class="bi bi-arrow-up-right text-muted"></i>
-        </a>
-      </div>
-      <div class="col-md-4">
-        <a href="#work" class="feature-item">
-          <span><i class="bi bi-stars text-primary me-2"></i> Document automation</span>
-          <i class="bi bi-arrow-up-right text-muted"></i>
-        </a>
+        <div class="spec-row">
+          <span class="spec-label">Education</span>
+          <span class="spec-val">@Model.Education</span>
+        </div>
+        <div class="spec-footer">
+          <span class="font-mono text-muted-custom">GET /api/v1/profile</span>
+          <a id="hero-run" href="#api-explorer" class="inline-link">Inspect JSON →</a>
+        </div>
       </div>
     </div>
   </div>
